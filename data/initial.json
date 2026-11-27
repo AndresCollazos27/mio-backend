@@ -3,41 +3,41 @@
     "slides": [
       {
         "id": "S-1",
-        "eyebrow": "Salud visual",
-        "label": "Salud visual",
-        "t1": "Tu mirada,",
-        "t2": "en manos expertas",
-        "text": "Consulta oftalmológica, exámenes visuales y seguimiento con especialistas que te explican cada paso.",
-        "cta": "Agenda tu valoración",
-        "link": "whatsapp",
-        "image": "gal-valoracion",
-        "imageMobile": null,
-        "tone": "ph3",
-        "active": true
-      },
-      {
-        "id": "S-2",
-        "eyebrow": "Estética oculofacial",
-        "label": "Estética",
-        "t1": "Armonía que respeta",
-        "t2": "tu expresión",
-        "text": "Procedimientos mínimamente invasivos para la mirada y el rostro, planeados a partir de una valoración médica individual.",
-        "cta": "Conoce los tratamientos",
-        "link": "cat:estetica",
-        "image": "dra-hero",
-        "imageMobile": null,
+        "eyebrow": "Medicina · Imagen · Optimización",
+        "label": "MÍO",
+        "t1": "Cuando optimizas tu biología,",
+        "t2": "tu belleza habla con naturalidad.",
+        "text": "Un espacio médico donde la ciencia, la anatomía y el cuidado integral se unen para realzar tu imagen de forma segura y atemporal.",
+        "cta": "Agendar mi valoración",
+        "link": "agendar",
+        "image": "sede-fachada",
+        "imageMobile": "sede-fachada-vertical",
         "tone": "ph5",
         "active": true
       },
       {
+        "id": "S-2",
+        "eyebrow": "Microcirugía ocular y facial",
+        "label": "Microcirugía",
+        "t1": "Frescura y armonía",
+        "t2": "para tu mirada",
+        "text": "Intervenciones de alta precisión anatómica que devuelven descanso a la mirada y al rostro, preservando tu expresión natural.",
+        "cta": "Conoce esta área",
+        "link": "cat:microcirugia",
+        "image": "svc-blefaro",
+        "imageMobile": null,
+        "tone": "ph4",
+        "active": true
+      },
+      {
         "id": "S-3",
-        "eyebrow": "Microinjerto y estética capilar",
-        "label": "Capilar",
-        "t1": "Tu cabello,",
-        "t2": "con densidad natural",
-        "text": "Microinjerto folicular y tratamientos capilares con diagnóstico previo, técnica precisa y seguimiento cercano.",
-        "cta": "Conoce el microinjerto",
-        "link": "cat:capilar",
+        "eyebrow": "Microinjerto capilar, de cejas y pestañas",
+        "label": "Microinjerto",
+        "t1": "Densidad diseñada",
+        "t2": "pelo a pelo",
+        "text": "Restauración según tu fisonomía, respetando la dirección, el ángulo y la naturalidad de cada marco facial.",
+        "cta": "Conoce esta área",
+        "link": "cat:microinjerto",
         "image": null,
         "imageMobile": null,
         "tone": "ph6",
@@ -45,20 +45,48 @@
       },
       {
         "id": "S-4",
-        "eyebrow": "Tienda MIO",
-        "label": "Tienda MIO",
+        "eyebrow": "Estética y optimización periocular y facial",
+        "label": "Estética",
+        "t1": "Tejidos vitales,",
+        "t2": "cuidados sin excesos",
+        "text": "Tratamientos médicos para mejorar la calidad de los tejidos, prevenir el desgaste y mantener una piel equilibrada.",
+        "cta": "Conoce esta área",
+        "link": "cat:estetica",
+        "image": "svc-toxina",
+        "imageMobile": null,
+        "tone": "ph5",
+        "active": true
+      },
+      {
+        "id": "S-5",
+        "eyebrow": "Salud sensorial y bienestar integral",
+        "label": "Bienestar",
+        "t1": "Verte bien empieza",
+        "t2": "por sentirte bien",
+        "text": "Salud visual y óptica, audiología y bienestar emocional como acompañamiento complementario a tu cuidado.",
+        "cta": "Conoce esta área",
+        "link": "cat:sensorial",
+        "image": "gal-valoracion",
+        "imageMobile": null,
+        "tone": "ph3",
+        "active": true
+      },
+      {
+        "id": "S-6",
+        "eyebrow": "Tienda MÍO",
+        "label": "Tienda",
         "t1": "Cuidado visual y facial",
-        "t2": "a domicilio",
-        "text": "Productos para tus ojos y tu piel. Paga en línea de forma segura y recibe en casa o recoge en la sede.",
-        "cta": "Ir a la tienda",
+        "t2": "en nuestra sede",
+        "text": "Productos recomendados para tus ojos y tu piel. Conócelos aquí y cómpralos en tu visita a la sede de Popayán.",
+        "cta": "Ver productos",
         "link": "tienda",
-        "image": null,
+        "image": "sede-exhibidores",
         "imageMobile": null,
         "tone": "ph2",
         "active": true
       },
       {
-        "id": "S-5",
+        "id": "S-7",
         "eyebrow": "Promoción",
         "label": "Promoción",
         "t1": "[Promoción",
@@ -78,78 +106,211 @@
       "Medicina",
       "Imagen",
       "Optimización",
-      "Tu bienestar, tu esencia, tu mejor versión"
+      "Para una belleza natural"
     ],
     "marqueeSpeed": "normal",
     "about": {
-      "kicker": "01 — Quiénes somos",
-      "sub": "Un mismo lugar para cuidar tu salud, tu mirada y tu imagen",
-      "statement": "MIO reúne especialistas en oftalmología, estética oculofacial, microinjerto capilar y medicina integral bajo un mismo propósito: acompañarte con criterio clínico, información clara y un trato cercano, desde la primera valoración hasta el seguimiento.",
+      "kicker": "01 — Qué es MÍO",
+      "sub": "Medicina, Imagen y Optimización para una belleza natural",
+      "statement": "MÍO nace de unir Medicina, Imagen y Optimización bajo un mismo criterio: entender primero cómo funciona tu biología para luego cuidar y realzar tu imagen con naturalidad.",
       "highlights": [
-        "oftalmología,",
-        "oculofacial,",
-        "microinjerto",
-        "integral",
-        "cercano,"
+        "Medicina,",
+        "Imagen",
+        "Optimización",
+        "biología",
+        "naturalidad."
       ],
-      "mission": "Brindar atención en oftalmología, estética oculofacial, microinjerto capilar y medicina integral con rigor clínico, ética y cercanía, para que cada paciente tome decisiones informadas sobre su salud y su imagen.",
-      "vision": "Ser un referente en medicina integral, salud ocular y estética oculofacial y capilar, reconocido por resultados naturales, seguridad del paciente y un trato profundamente humano.",
-      "teamImage": "gal-equipo"
+      "body": "No buscamos transformar tus rasgos ni seguir moldes pasajeros, sino trabajar a favor de tus tejidos, tu anatomía y tu salud integral para lograr resultados armónicos, seguros y duraderos.",
+      "teamImage": "sede-recepcion",
+      "teamAlt": "Recepción de la sede de MÍO en Popayán"
     },
     "pillars": [
       {
         "title": "Medicina",
-        "text": "Diagnósticos y tratamientos con respaldo clínico, explicados con claridad para que decidas con tranquilidad."
+        "text": "Diagnóstico riguroso, criterio anatómico y seguridad clínica en cada paso, explicados con claridad y cercanía."
       },
       {
         "title": "Imagen",
-        "text": "Medicina estética que realza tus rasgos con resultados naturales y fieles a tu esencia."
+        "text": "Armonía, proporción y estética cuidada que respetan tu expresión, tus facciones y tu esencia personal."
       },
       {
         "title": "Optimización",
-        "text": "Planes personalizados y seguimiento cercano para acompañarte hacia tu mejor versión."
+        "text": "Intervenciones precisas y abordajes integrales diseñados para favorecer el equilibrio, la función y la vitalidad natural de tus tejidos."
       }
     ],
+    "process": {
+      "eyebrow": "03 — Cómo es la experiencia",
+      "t1": "Un proceso pensado",
+      "t2": "con calma y precisión",
+      "text": "",
+      "steps": [
+        {
+          "title": "Escucha y diagnóstico biológico",
+          "text": "Evaluamos tu anatomía, tus tejidos, tus hábitos y lo que deseas proyectar, explicándote con claridad qué necesita realmente tu biología."
+        },
+        {
+          "title": "Plan a la medida",
+          "text": "Diseñamos una ruta personalizada —médica, quirúrgica o integral— priorizando siempre la seguridad, la proporción y la naturalidad."
+        },
+        {
+          "title": "Intervención con precisión",
+          "text": "Cada procedimiento se realiza bajo estrictos estándares médicos, cuidando los detalles técnicos y tu comodidad en todo momento."
+        },
+        {
+          "title": "Seguimiento cercano",
+          "text": "Acompañamos tu evolución paso a paso para asegurar una recuperación tranquila y resultados armónicos en el tiempo."
+        }
+      ]
+    },
+    "space": {
+      "eyebrow": "04 — La sede",
+      "t1": "Un espacio sereno,",
+      "t2": "pensado para ti",
+      "text": "Te esperamos en nuestra sede de Popayán: un lugar luminoso y tranquilo, pensado para que te sientas en confianza desde que llegas.",
+      "videos": [
+        "sede-recepcion",
+        "sede-sala"
+      ],
+      "gallery": [
+        {
+          "image": "sede-fachada-cerca",
+          "caption": "Fachada"
+        },
+        {
+          "image": "sede-recepcion-arco",
+          "caption": "Recepción"
+        },
+        {
+          "image": "sede-sala-espera",
+          "caption": "Sala de espera"
+        },
+        {
+          "image": "sede-exhibidores",
+          "caption": "Zona de exhibición"
+        }
+      ]
+    },
+    "backing": {
+      "eyebrow": "05 — Respaldo médico",
+      "t1": "Ciencia aplicada",
+      "t2": "con criterio estético",
+      "text": "En MÍO creemos que la verdadera elegancia nace del conocimiento profundo de la anatomía y el respeto por la biología individual. Cada recomendación se fundamenta en la evidencia médica, la actualización quirúrgica continua y una mirada ética que prioriza tu bienestar por encima de cualquier tendencia.",
+      "seals": [
+        {
+          "icon": "precision",
+          "title": "Precisión anatómica",
+          "text": "Enfoque especializado en microcirugía y estructuras delicadas."
+        },
+        {
+          "icon": "criterio",
+          "title": "Criterio individual",
+          "text": "Planes diseñados según tu biología, nunca bajo moldes estándar."
+        },
+        {
+          "icon": "seguro",
+          "title": "Entorno seguro",
+          "text": "Protocolos clínicos rigurosos y atención cálida y confidencial."
+        }
+      ],
+      "mission": "Optimizar la biología de cada persona para revelar una belleza natural, armónica y cuidada. Unimos criterio médico, precisión anatómica y abordajes integrales en un acompañamiento cercano y seguro, respetando siempre la identidad de quien nos elige.",
+      "vision": "Ser un referente de vanguardia en medicina, imagen y optimización biológica, reconocido por elevar el estándar estético y clínico a través de la ciencia, la naturalidad y una experiencia serena, precisa y profundamente humana.",
+      "values": [
+        {
+          "title": "Biología con propósito",
+          "text": "Trabajamos en armonía con los tejidos, la anatomía y los procesos naturales del cuerpo."
+        },
+        {
+          "title": "Rigor accesible",
+          "text": "Aplicamos ciencia médica avanzada y lo explicamos con claridad, sin tecnicismos innecesarios."
+        },
+        {
+          "title": "Naturalidad cuidada",
+          "text": "Realzamos rasgos y proporciones para que el resultado se sienta propio, equilibrado y atemporal."
+        },
+        {
+          "title": "Seguridad y ética",
+          "text": "Cada indicación parte del criterio médico, la honestidad clínica y el bienestar del paciente."
+        },
+        {
+          "title": "Acompañamiento sereno",
+          "text": "Cuidamos cada detalle del proceso con escucha, discreción y calidez genuina."
+        }
+      ]
+    },
+    "faq": {
+      "eyebrow": "08 — Preguntas frecuentes",
+      "t1": "Preguntas",
+      "t2": "frecuentes",
+      "text": "Respuestas claras a las dudas más comunes. Si la tuya no está aquí, escríbenos.",
+      "items": [
+        {
+          "q": "¿El objetivo es cambiar mis rasgos o lograr un resultado natural?",
+          "a": "Nuestro enfoque es lograr una imagen cuidada, fresca y armónica que respete tu anatomía y tu expresión. Optimizamos tu biología para realzar lo que ya eres, evitando resultados artificiales o exagerados."
+        },
+        {
+          "q": "¿Por qué hablan de «optimizar la biología»?",
+          "a": "Porque la estética más duradera y saludable empieza por entender cómo funcionan tus tejidos, tus estructuras y tus procesos naturales. Cuidar la biología permite que cualquier intervención o tratamiento se integre con equilibrio y coherencia."
+        },
+        {
+          "q": "¿Cómo sé qué procedimiento o abordaje es el adecuado para mí?",
+          "a": "Todo comienza con una valoración médica individual. Analizamos tu caso, escuchamos tus expectativas y te explicamos con claridad qué opciones son seguras, realistas y convenientes para ti."
+        },
+        {
+          "q": "¿Qué pasa si busco algo no quirúrgico o un cuidado más integral?",
+          "a": "No todo requiere cirugía. Evaluamos cada situación desde una mirada integral para definir si conviene un abordaje médico, estético, de microinjerto o complementario, siempre priorizando tu bienestar."
+        },
+        {
+          "q": "¿Cómo es el acompañamiento después de una consulta o procedimiento?",
+          "a": "El cuidado no termina el día de la consulta o de la intervención. Hacemos seguimiento cercano para resolver dudas, acompañar tu recuperación y verificar que la evolución sea segura y armónica."
+        }
+      ]
+    },
+    "closing": {
+      "cta": "Agendar mi valoración",
+      "cta2": "Escribir por WhatsApp",
+      "cta2Message": "Hola, quiero resolver una duda antes de agendar en MÍO.",
+      "showCta2": true
+    },
     "heads": {
       "servicios": {
-        "eyebrow": "02 — Servicios",
-        "t1": "Elige el cuidado",
-        "t2": "que necesitas",
-        "text": ""
+        "eyebrow": "02 — Pilares de atención",
+        "t1": "Abordaje integral",
+        "t2": "para tu salud e imagen",
+        "text": "Cada área trabaja en conjunto para cuidar la estructura, la función y la armonía natural de tu rostro y tu expresión."
       },
       "especialistas": {
-        "eyebrow": "03 — Especialistas",
+        "eyebrow": "06 — Especialistas",
         "t1": "Médicos que te explican, te escuchan",
         "t2": "y te acompañan",
         "text": ""
       },
       "tienda": {
-        "eyebrow": "04 — Tienda MIO",
+        "eyebrow": "07 — Tienda MÍO",
         "t1": "Cuidado para tus ojos y tu piel,",
-        "t2": "en casa",
-        "text": "Compra en línea sin crear cuenta. Recibe a domicilio o recoge en la sede."
+        "t2": "en la sede",
+        "text": "Productos que recomendamos para complementar tu cuidado. Por ahora se compran de forma presencial en la sede; escríbenos y te confirmamos la disponibilidad."
       },
       "contacto": {
-        "eyebrow": "05 — Contacto",
-        "t1": "Hablemos de",
-        "t2": "tu caso",
-        "text": "La forma más rápida de agendar o resolver dudas es por WhatsApp. También puedes visitarnos en la sede."
+        "eyebrow": "09 — Cierre y contacto",
+        "t1": "Tu biología,",
+        "t2": "tu ritmo, tu imagen",
+        "text": "Si buscas un espacio donde la precisión médica, la naturalidad y el cuidado humano vayan de la mano, en MÍO estamos para escucharte y orientarte con claridad."
       }
     },
     "footer": {
       "l1": "Tu bienestar, tu esencia,",
       "l2": "tu mejor versión.",
-      "legal": "© 2026 MIO · Todos los derechos reservados",
-      "showPayment": true
+      "legal": "© 2026 MÍO · Todos los derechos reservados"
     },
     "hidden": {},
-    "updatedAt": "2026-11-09T13:00:00.000Z",
+    "updatedAt": "2026-11-27T13:00:00.000Z",
     "updatedBy": "Paula Londoño"
   },
   "contact": {
-    "sede": "Sede principal",
-    "address": "",
-    "city": "",
+    "sede": "Sede Popayán",
+    "address": "Calle 19N # 6A-49",
+    "photo": "sede-fachada-vertical",
+    "city": "Popayán",
     "directions": "",
     "mapUrl": "",
     "hours": [
@@ -196,14 +357,13 @@
         "to": "12:00"
       }
     ],
-    "hoursNote": "Domingos y festivos cerrado",
+    "hoursNote": "[Confirmar días y franjas horarias]",
     "phone": "",
-    "email": "contacto@mio.com",
-    "ordersEmail": "ventas@mio.com",
+    "email": "MIO.klinic@gmail.com",
     "whatsapp": {
       "cc": "+57",
       "number": "",
-      "message": "Hola, quiero agendar una valoración en MIO.",
+      "message": "Hola, quiero agendar mi valoración en MÍO.",
       "ring": "Escríbenos por WhatsApp · Agenda tu valoración",
       "floating": true
     },
@@ -236,7 +396,7 @@
   },
   "seo": {
     "identity": {
-      "name": "MIO",
+      "name": "MÍO",
       "descriptor": "Medicina, Imagen, Optimización",
       "lema": "Tu bienestar, tu esencia, tu mejor versión."
     },
@@ -246,18 +406,18 @@
         "hint": "mio.com",
         "slug": "",
         "locked": true,
-        "title": "MIO · Oftalmología, estética oculofacial y capilar",
-        "desc": "",
+        "title": "MÍO · Medicina, Imagen y Optimización en Popayán",
+        "desc": "Microcirugía ocular y facial, microinjerto capilar, de cejas y pestañas, estética facial y bienestar integral en Popayán. Agenda tu valoración.",
         "index": true,
-        "image": null
+        "image": "sede-fachada"
       },
       "tienda": {
         "label": "Tienda",
         "hint": "Catálogo de productos",
         "slug": "tienda",
         "locked": false,
-        "title": "Tienda MIO · Cuidado visual y facial a domicilio",
-        "desc": "Lágrimas artificiales, protector solar, gafas y más. Compra sin crear cuenta y paga en línea de forma segura.",
+        "title": "Tienda MÍO · Cuidado visual y facial en Popayán",
+        "desc": "Lágrimas artificiales, protector solar, gafas y más. Conoce los productos y cómpralos en nuestra sede de Popayán.",
         "index": true,
         "image": null
       },
@@ -266,7 +426,7 @@
         "hint": "Plantilla para los servicios",
         "slug": "servicios/{nombre}",
         "locked": true,
-        "title": "{Servicio} en MIO · Desde {precio}",
+        "title": "{Servicio} en MÍO · Desde {precio}",
         "desc": "{Resumen corto del servicio}. Agenda tu valoración por WhatsApp.",
         "index": true,
         "image": null
@@ -276,8 +436,8 @@
         "hint": "Plantilla para los productos",
         "slug": "tienda/{nombre}",
         "locked": true,
-        "title": "{Producto} · Tienda MIO",
-        "desc": "{Descripción del producto}. Envío a domicilio o recogida en sede.",
+        "title": "{Producto} · Tienda MÍO",
+        "desc": "{Descripción del producto}. Disponible para compra en la sede de MÍO en Popayán.",
         "index": true,
         "image": null
       },
@@ -286,19 +446,9 @@
         "hint": "Términos y datos personales",
         "slug": "legal",
         "locked": false,
-        "title": "Términos y tratamiento de datos · MIO",
-        "desc": "Condiciones de compra y política de tratamiento de datos personales de MIO.",
+        "title": "Términos y tratamiento de datos · MÍO",
+        "desc": "Términos y condiciones y política de tratamiento de datos personales de MÍO.",
         "index": true,
-        "image": null
-      },
-      "carrito": {
-        "label": "Carrito y pago",
-        "hint": "Páginas internas",
-        "slug": "carrito",
-        "locked": false,
-        "title": "Tu carrito · MIO",
-        "desc": "",
-        "index": false,
         "image": null
       }
     },
@@ -309,79 +459,452 @@
     }
   },
   "store": {
-    "shippingFee": 12000,
-    "pickupAddress": "",
-    "alertsEmail": "pedidos@mio.com",
-    "payment": {
-      "mode": "sandbox",
-      "methods": "Tarjeta, PSE y billeteras digitales",
-      "webhook": "https://mio.com/api/pagos/eventos",
-      "lastEvent": "2026-11-09T15:42:00.000Z"
+    "inStore": {
+      "note": "Por ahora los productos se compran solo de forma presencial en la sede. Escríbenos por WhatsApp para confirmar la disponibilidad antes de tu visita.",
+      "waMessage": "Hola, quiero saber si tienen disponible «{producto}» en la sede de MÍO."
     },
     "legal": {
       "terminos": {
         "title": "Términos y condiciones",
-        "body": "[Pega aquí los términos y condiciones aportados por MIO.]",
-        "required": true,
-        "updatedAt": "2026-10-21T15:00:00.000Z"
+        "body": "[Pega aquí los términos y condiciones aportados por MÍO.]",
+        "updatedAt": "2026-11-08T15:00:00.000Z"
       },
       "datos": {
         "title": "Tratamiento de datos personales",
-        "body": "[Pega aquí la política de tratamiento de datos personales aportada por MIO (Ley 1581 de 2012).]",
-        "required": true,
-        "updatedAt": "2026-10-21T15:00:00.000Z"
+        "body": "[Pega aquí la política de tratamiento de datos personales aportada por MÍO (Ley 1581 de 2012).]",
+        "updatedAt": "2026-11-08T15:00:00.000Z"
       }
     }
   },
   "categories": [
     {
-      "id": "vision",
-      "name": "Visión",
-      "sub": "Oftalmología, optometría y lentes de contacto",
-      "tone": "ph3",
+      "id": "microcirugia",
+      "name": "Microcirugía ocular y facial",
+      "short": "Microcirugía",
+      "sub": "Intervenciones de alta precisión anatómica enfocadas en devolver frescura, descanso y armonía a la mirada y al rostro, preservando siempre tu expresión natural.",
+      "tone": "ph4",
       "style": "normal",
+      "image": "svc-blefaro",
+      "active": true
+    },
+    {
+      "id": "microinjerto",
+      "name": "Microinjerto capilar, de cejas y pestañas",
+      "short": "Microinjerto",
+      "sub": "Restauración y densidad diseñadas pelo a pelo según tu fisonomía, respetando la dirección, el ángulo y la naturalidad de cada marco facial.",
+      "tone": "ph6",
+      "style": "italic",
       "image": null,
       "active": true
     },
     {
       "id": "estetica",
-      "name": "Estética oculofacial",
-      "sub": "Mirada, párpados y rostro con resultados naturales",
+      "name": "Estética y optimización periocular y facial",
+      "short": "Estética",
+      "sub": "Tratamientos médicos pensados para mejorar la calidad de los tejidos, prevenir el desgaste y mantener una piel vital, equilibrada y cuidada sin excesos.",
       "tone": "ph5",
-      "style": "italic",
-      "image": null,
-      "active": true
-    },
-    {
-      "id": "capilar",
-      "name": "Capilar",
-      "sub": "Microinjerto y estética capilar para recuperar densidad",
-      "tone": "ph2",
       "style": "normal",
-      "image": null,
+      "image": "svc-toxina",
       "active": true
     },
     {
-      "id": "integral",
-      "name": "Medicina integral",
-      "sub": "Tu salud vista de forma completa, del diagnóstico al bienestar",
-      "tone": "ph6",
+      "id": "sensorial",
+      "name": "Salud sensorial y bienestar integral",
+      "short": "Bienestar",
+      "sub": "Acompañamiento complementario en salud visual y óptica, audiología y bienestar emocional, entendiendo que proyectar una buena imagen empieza por sentirse y percibirse bien.",
+      "tone": "ph3",
       "style": "italic",
-      "image": null,
+      "image": "gal-valoracion",
       "active": true
     }
   ],
   "services": [
     {
       "id": "SV-1001",
+      "slug": "valoracion-de-microcirugia-ocular-y-facial",
+      "categoryId": "microcirugia",
+      "name": "Valoración de microcirugía ocular y facial",
+      "price": 200000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microcirugía ocular y facial",
+      "short": "Evaluación anatómica de párpados, mirada y rostro para definir si un procedimiento quirúrgico es adecuado para ti.",
+      "description": "Evaluación anatómica de párpados, mirada y rostro para definir si un procedimiento quirúrgico es adecuado para ti.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph3",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Valoración de microcirugía ocular y facial.",
+      "active": true,
+      "featured": true
+    },
+    {
+      "id": "SV-1002",
+      "slug": "blefaroplastia",
+      "categoryId": "microcirugia",
+      "name": "Blefaroplastia",
+      "price": 4500000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microcirugía ocular y facial",
+      "short": "Cirugía de párpados que retira el exceso de piel y bolsas para una mirada descansada, con cicatriz oculta en el pliegue natural.",
+      "description": "Cirugía de párpados que retira el exceso de piel y bolsas para una mirada descansada, con cicatriz oculta en el pliegue natural.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [
+        "svc-blefaro"
+      ],
+      "image": "svc-blefaro",
+      "tone": "ph4",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Blefaroplastia.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1003",
+      "slug": "microcirugia-de-lesiones-palpebrales-y-faciales",
+      "categoryId": "microcirugia",
+      "name": "Microcirugía de lesiones palpebrales y faciales",
+      "price": 1200000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microcirugía ocular y facial",
+      "short": "Retiro de lesiones benignas en párpados y rostro con técnica de precisión y cuidado de la cicatriz.",
+      "description": "Retiro de lesiones benignas en párpados y rostro con técnica de precisión y cuidado de la cicatriz.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph5",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Microcirugía de lesiones palpebrales y faciales.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1004",
+      "slug": "valoracion-capilar",
+      "categoryId": "microinjerto",
+      "name": "Valoración capilar",
+      "price": 150000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microinjerto capilar, de cejas y pestañas",
+      "short": "Diagnóstico de la caída con tricoscopía y un plan de tratamiento a tu medida.",
+      "description": "Diagnóstico de la caída con tricoscopía y un plan de tratamiento a tu medida.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph4",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Valoración capilar.",
+      "active": true,
+      "featured": true
+    },
+    {
+      "id": "SV-1005",
+      "slug": "microinjerto-capilar",
+      "categoryId": "microinjerto",
+      "name": "Microinjerto capilar",
+      "price": 9500000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microinjerto capilar, de cejas y pestañas",
+      "short": "Trasplante folicular unidad por unidad (FUE) para recuperar densidad con una línea de implantación natural.",
+      "description": "Trasplante folicular unidad por unidad (FUE) para recuperar densidad con una línea de implantación natural.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph6",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Microinjerto capilar.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1006",
+      "slug": "microinjerto-de-cejas",
+      "categoryId": "microinjerto",
+      "name": "Microinjerto de cejas",
+      "price": 4800000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microinjerto capilar, de cejas y pestañas",
+      "short": "Restitución folículo a folículo de cejas escasas, respetando la dirección y el ángulo natural del vello.",
+      "description": "Restitución folículo a folículo de cejas escasas, respetando la dirección y el ángulo natural del vello.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph3",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Microinjerto de cejas.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1007",
+      "slug": "microinjerto-de-pestanas",
+      "categoryId": "microinjerto",
+      "name": "Microinjerto de pestañas",
+      "price": 4200000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microinjerto capilar, de cejas y pestañas",
+      "short": "Densidad y longitud para tus pestañas con folículos propios, implantados uno a uno con técnica de precisión.",
+      "description": "Densidad y longitud para tus pestañas con folículos propios, implantados uno a uno con técnica de precisión.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph5",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Microinjerto de pestañas.",
+      "active": true,
+      "featured": true
+    },
+    {
+      "id": "SV-1008",
+      "slug": "plasma-rico-en-plaquetas-capilar",
+      "categoryId": "microinjerto",
+      "name": "Plasma rico en plaquetas capilar",
+      "price": 450000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Microinjerto capilar, de cejas y pestañas",
+      "short": "Estimula el folículo con factores de crecimiento de tu propia sangre para frenar la caída.",
+      "description": "Estimula el folículo con factores de crecimiento de tu propia sangre para frenar la caída.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph2",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Plasma rico en plaquetas capilar.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1009",
+      "slug": "rejuvenecimiento-periocular",
+      "categoryId": "estetica",
+      "name": "Rejuvenecimiento periocular",
+      "price": 800000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Dra. Paula Londoño",
+      "short": "Tratamientos para ojeras, párpados y contorno de ojos, pensados para una mirada descansada.",
+      "description": "Tratamientos para ojeras, párpados y contorno de ojos, pensados para una mirada descansada.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph4",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Rejuvenecimiento periocular.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1010",
+      "slug": "toxina-botulinica",
+      "categoryId": "estetica",
+      "name": "Toxina botulínica",
+      "price": 650000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Dra. Paula Londoño",
+      "short": "Suaviza líneas de expresión de frente, entrecejo y patas de gallo.",
+      "description": "Suaviza líneas de expresión de frente, entrecejo y patas de gallo.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [
+        "svc-toxina"
+      ],
+      "image": "svc-toxina",
+      "tone": "ph5",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Toxina botulínica.",
+      "active": true,
+      "featured": true
+    },
+    {
+      "id": "SV-1011",
+      "slug": "acido-hialuronico",
+      "categoryId": "estetica",
+      "name": "Ácido hialurónico",
+      "price": 900000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Dra. Paula Londoño",
+      "short": "Hidratación y restitución de volumen con resultados naturales.",
+      "description": "Hidratación y restitución de volumen con resultados naturales.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph2",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Ácido hialurónico.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1012",
+      "slug": "bioestimuladores",
+      "categoryId": "estetica",
+      "name": "Bioestimuladores",
+      "price": 1200000,
+      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
+      "duration": "[Duración aproximada]",
+      "mode": "Presencial en sede",
+      "who": "Dra. Paula Londoño",
+      "short": "Estimulan la producción de colágeno para mejorar firmeza y calidad de piel.",
+      "description": "Estimulan la producción de colágeno para mejorar firmeza y calidad de piel.",
+      "includes": [
+        "[Qué incluye este servicio]"
+      ],
+      "audience": "[Para quién es este servicio]",
+      "before": "[Recomendaciones antes de la cita]",
+      "faqs": [
+        {
+          "q": "¿Necesito una valoración previa?",
+          "a": "[Respuesta]"
+        }
+      ],
+      "photos": [],
+      "image": null,
+      "tone": "ph3",
+      "cta": "Agendar por WhatsApp",
+      "waMessage": "Hola, quiero agendar: Bioestimuladores.",
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "SV-1013",
       "slug": "consulta-de-oftalmologia",
-      "categoryId": "vision",
+      "categoryId": "sensorial",
       "name": "Consulta de oftalmología",
       "price": 180000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Oftalmología",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Valoración completa de la salud de tus ojos, diagnóstico y plan de manejo.",
       "description": "Una valoración completa de la salud de tus ojos con un médico oftalmólogo: revisamos tu visión, la presión ocular y las estructuras del ojo para darte un diagnóstico y un plan claro.",
       "includes": [
@@ -413,20 +936,20 @@
       "image": "svc-oftalmo",
       "tone": "ph3",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar consulta de oftalmología.",
+      "waMessage": "Hola, quiero agendar: Consulta de oftalmología.",
       "active": true,
       "featured": true
     },
     {
-      "id": "SV-1002",
+      "id": "SV-1014",
       "slug": "examen-de-optometria",
-      "categoryId": "vision",
+      "categoryId": "sensorial",
       "name": "Examen de optometría",
       "price": 90000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Oftalmología",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Medición de agudeza visual y fórmula para gafas o lentes de contacto.",
       "description": "Medición de agudeza visual y fórmula para gafas o lentes de contacto.",
       "includes": [
@@ -444,20 +967,20 @@
       "image": null,
       "tone": "ph2",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar examen de optometría.",
+      "waMessage": "Hola, quiero agendar: Examen de optometría.",
       "active": true,
       "featured": false
     },
     {
-      "id": "SV-1003",
+      "id": "SV-1015",
       "slug": "valoracion-de-ojo-seco",
-      "categoryId": "vision",
+      "categoryId": "sensorial",
       "name": "Valoración de ojo seco",
       "price": 150000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Oftalmología",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Estudio de la superficie ocular y tratamiento para la resequedad y el ardor.",
       "description": "Estudio de la superficie ocular y tratamiento para la resequedad y el ardor.",
       "includes": [
@@ -477,20 +1000,20 @@
       "image": "gal-valoracion",
       "tone": "ph5",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar valoración de ojo seco.",
+      "waMessage": "Hola, quiero agendar: Valoración de ojo seco.",
       "active": true,
       "featured": false
     },
     {
-      "id": "SV-1004",
+      "id": "SV-1016",
       "slug": "lentes-de-contacto",
-      "categoryId": "vision",
+      "categoryId": "sensorial",
       "name": "Lentes de contacto",
       "price": 120000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Oftalmología",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Adaptación, entrenamiento de uso y controles de seguimiento.",
       "description": "Adaptación, entrenamiento de uso y controles de seguimiento.",
       "includes": [
@@ -508,181 +1031,22 @@
       "image": null,
       "tone": "ph4",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar lentes de contacto.",
+      "waMessage": "Hola, quiero agendar: Lentes de contacto.",
       "active": true,
       "featured": true
     },
     {
-      "id": "SV-1005",
-      "slug": "rejuvenecimiento-periocular",
-      "categoryId": "estetica",
-      "name": "Rejuvenecimiento periocular",
-      "price": 800000,
+      "id": "SV-1017",
+      "slug": "valoracion-audiologica",
+      "categoryId": "sensorial",
+      "name": "Valoración audiológica",
+      "price": 120000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Dra. Paula Londoño",
-      "short": "Tratamientos para ojeras, párpados y contorno de ojos, pensados para una mirada descansada.",
-      "description": "Tratamientos para ojeras, párpados y contorno de ojos, pensados para una mirada descansada.",
-      "includes": [
-        "[Qué incluye este servicio]"
-      ],
-      "audience": "[Para quién es este servicio]",
-      "before": "[Recomendaciones antes de la cita]",
-      "faqs": [
-        {
-          "q": "¿Necesito una valoración previa?",
-          "a": "[Respuesta]"
-        }
-      ],
-      "photos": [
-        "svc-blefaro"
-      ],
-      "image": "svc-blefaro",
-      "tone": "ph4",
-      "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar rejuvenecimiento periocular.",
-      "active": true,
-      "featured": false
-    },
-    {
-      "id": "SV-1006",
-      "slug": "toxina-botulinica",
-      "categoryId": "estetica",
-      "name": "Toxina botulínica",
-      "price": 650000,
-      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
-      "duration": "[Duración aproximada]",
-      "mode": "Presencial en sede",
-      "who": "Dra. Paula Londoño",
-      "short": "Suaviza líneas de expresión de frente, entrecejo y patas de gallo.",
-      "description": "Suaviza líneas de expresión de frente, entrecejo y patas de gallo.",
-      "includes": [
-        "[Qué incluye este servicio]"
-      ],
-      "audience": "[Para quién es este servicio]",
-      "before": "[Recomendaciones antes de la cita]",
-      "faqs": [
-        {
-          "q": "¿Necesito una valoración previa?",
-          "a": "[Respuesta]"
-        }
-      ],
-      "photos": [
-        "svc-toxina"
-      ],
-      "image": "svc-toxina",
-      "tone": "ph5",
-      "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar toxina botulínica.",
-      "active": true,
-      "featured": false
-    },
-    {
-      "id": "SV-1007",
-      "slug": "acido-hialuronico",
-      "categoryId": "estetica",
-      "name": "Ácido hialurónico",
-      "price": 900000,
-      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
-      "duration": "[Duración aproximada]",
-      "mode": "Presencial en sede",
-      "who": "Dra. Paula Londoño",
-      "short": "Hidratación y restitución de volumen con resultados naturales.",
-      "description": "Hidratación y restitución de volumen con resultados naturales.",
-      "includes": [
-        "[Qué incluye este servicio]"
-      ],
-      "audience": "[Para quién es este servicio]",
-      "before": "[Recomendaciones antes de la cita]",
-      "faqs": [
-        {
-          "q": "¿Necesito una valoración previa?",
-          "a": "[Respuesta]"
-        }
-      ],
-      "photos": [],
-      "image": null,
-      "tone": "ph2",
-      "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar ácido hialurónico.",
-      "active": true,
-      "featured": true
-    },
-    {
-      "id": "SV-1008",
-      "slug": "bioestimuladores",
-      "categoryId": "estetica",
-      "name": "Bioestimuladores",
-      "price": 1200000,
-      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
-      "duration": "[Duración aproximada]",
-      "mode": "Presencial en sede",
-      "who": "Dra. Paula Londoño",
-      "short": "Estimulan la producción de colágeno para mejorar firmeza y calidad de piel.",
-      "description": "Estimulan la producción de colágeno para mejorar firmeza y calidad de piel.",
-      "includes": [
-        "[Qué incluye este servicio]"
-      ],
-      "audience": "[Para quién es este servicio]",
-      "before": "[Recomendaciones antes de la cita]",
-      "faqs": [
-        {
-          "q": "¿Necesito una valoración previa?",
-          "a": "[Respuesta]"
-        }
-      ],
-      "photos": [],
-      "image": null,
-      "tone": "ph3",
-      "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar bioestimuladores.",
-      "active": true,
-      "featured": false
-    },
-    {
-      "id": "SV-1009",
-      "slug": "valoracion-capilar",
-      "categoryId": "capilar",
-      "name": "Valoración capilar",
-      "price": 150000,
-      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
-      "duration": "[Duración aproximada]",
-      "mode": "Presencial en sede",
-      "who": "Microinjerto y estética capilar",
-      "short": "Diagnóstico de la caída con tricoscopía y un plan de tratamiento a tu medida.",
-      "description": "Diagnóstico de la caída con tricoscopía y un plan de tratamiento a tu medida.",
-      "includes": [
-        "[Qué incluye este servicio]"
-      ],
-      "audience": "[Para quién es este servicio]",
-      "before": "[Recomendaciones antes de la cita]",
-      "faqs": [
-        {
-          "q": "¿Necesito una valoración previa?",
-          "a": "[Respuesta]"
-        }
-      ],
-      "photos": [],
-      "image": null,
-      "tone": "ph4",
-      "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar valoración capilar.",
-      "active": true,
-      "featured": false
-    },
-    {
-      "id": "SV-1010",
-      "slug": "microinjerto-capilar",
-      "categoryId": "capilar",
-      "name": "Microinjerto capilar",
-      "price": 9500000,
-      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
-      "duration": "[Duración aproximada]",
-      "mode": "Presencial en sede",
-      "who": "Microinjerto y estética capilar",
-      "short": "Trasplante folicular unidad por unidad (FUE) para recuperar densidad con una línea de implantación natural.",
-      "description": "Trasplante folicular unidad por unidad (FUE) para recuperar densidad con una línea de implantación natural.",
+      "who": "Salud sensorial y bienestar integral",
+      "short": "Evaluación de tu audición y orientación sobre el cuidado o la corrección que necesitas.",
+      "description": "Evaluación de tu audición y orientación sobre el cuidado o la corrección que necesitas.",
       "includes": [
         "[Qué incluye este servicio]"
       ],
@@ -698,22 +1062,22 @@
       "image": null,
       "tone": "ph6",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar microinjerto capilar.",
+      "waMessage": "Hola, quiero agendar: Valoración audiológica.",
       "active": true,
-      "featured": true
+      "featured": false
     },
     {
-      "id": "SV-1011",
-      "slug": "microinjerto-de-cejas-y-barba",
-      "categoryId": "capilar",
-      "name": "Microinjerto de cejas y barba",
-      "price": 4800000,
+      "id": "SV-1018",
+      "slug": "acompanamiento-en-bienestar-emocional",
+      "categoryId": "sensorial",
+      "name": "Acompañamiento en bienestar emocional",
+      "price": 150000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Microinjerto y estética capilar",
-      "short": "Restitución folículo a folículo de cejas, barba o zonas con cicatrices.",
-      "description": "Restitución folículo a folículo de cejas, barba o zonas con cicatrices.",
+      "who": "Salud sensorial y bienestar integral",
+      "short": "Espacio de escucha y orientación profesional para sentirte y percibirte bien durante tu proceso.",
+      "description": "Espacio de escucha y orientación profesional para sentirte y percibirte bien durante tu proceso.",
       "includes": [
         "[Qué incluye este servicio]"
       ],
@@ -729,51 +1093,20 @@
       "image": null,
       "tone": "ph3",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar microinjerto de cejas y barba.",
+      "waMessage": "Hola, quiero agendar: Acompañamiento en bienestar emocional.",
       "active": true,
       "featured": false
     },
     {
-      "id": "SV-1012",
-      "slug": "plasma-rico-en-plaquetas",
-      "categoryId": "capilar",
-      "name": "Plasma rico en plaquetas",
-      "price": 450000,
-      "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
-      "duration": "[Duración aproximada]",
-      "mode": "Presencial en sede",
-      "who": "Microinjerto y estética capilar",
-      "short": "Estimula el folículo con factores de crecimiento de tu propia sangre para frenar la caída.",
-      "description": "Estimula el folículo con factores de crecimiento de tu propia sangre para frenar la caída.",
-      "includes": [
-        "[Qué incluye este servicio]"
-      ],
-      "audience": "[Para quién es este servicio]",
-      "before": "[Recomendaciones antes de la cita]",
-      "faqs": [
-        {
-          "q": "¿Necesito una valoración previa?",
-          "a": "[Respuesta]"
-        }
-      ],
-      "photos": [],
-      "image": null,
-      "tone": "ph2",
-      "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar plasma rico en plaquetas.",
-      "active": true,
-      "featured": false
-    },
-    {
-      "id": "SV-1013",
+      "id": "SV-1019",
       "slug": "consulta-de-medicina-integral",
-      "categoryId": "integral",
+      "categoryId": "sensorial",
       "name": "Consulta de medicina integral",
       "price": 200000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Medicina integral",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Una mirada completa a tu salud: historia clínica, hábitos y exámenes para un plan personalizado.",
       "description": "Una mirada completa a tu salud: historia clínica, hábitos y exámenes para un plan personalizado.",
       "includes": [
@@ -789,22 +1122,22 @@
       ],
       "photos": [],
       "image": null,
-      "tone": "ph3",
+      "tone": "ph5",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar consulta de medicina integral.",
+      "waMessage": "Hola, quiero agendar: Consulta de medicina integral.",
       "active": true,
       "featured": true
     },
     {
-      "id": "SV-1014",
+      "id": "SV-1020",
       "slug": "sueroterapia",
-      "categoryId": "integral",
+      "categoryId": "sensorial",
       "name": "Sueroterapia",
       "price": 250000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Medicina integral",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Hidratación, vitaminas y antioxidantes por vía intravenosa, formulados tras valoración médica.",
       "description": "Hidratación, vitaminas y antioxidantes por vía intravenosa, formulados tras valoración médica.",
       "includes": [
@@ -820,22 +1153,22 @@
       ],
       "photos": [],
       "image": null,
-      "tone": "ph5",
+      "tone": "ph2",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar sueroterapia.",
+      "waMessage": "Hola, quiero agendar: Sueroterapia.",
       "active": true,
       "featured": false
     },
     {
-      "id": "SV-1015",
+      "id": "SV-1021",
       "slug": "bienestar-y-longevidad",
-      "categoryId": "integral",
+      "categoryId": "sensorial",
       "name": "Bienestar y longevidad",
       "price": 350000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Medicina integral",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Evaluación metabólica y de hábitos para envejecer con salud y energía.",
       "description": "Evaluación metabólica y de hábitos para envejecer con salud y energía.",
       "includes": [
@@ -853,20 +1186,20 @@
       "image": null,
       "tone": "ph6",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar bienestar y longevidad.",
+      "waMessage": "Hola, quiero agendar: Bienestar y longevidad.",
       "active": true,
       "featured": false
     },
     {
-      "id": "SV-1016",
+      "id": "SV-1022",
       "slug": "nutricion-y-control-de-peso",
-      "categoryId": "integral",
+      "categoryId": "sensorial",
       "name": "Nutrición y control de peso",
       "price": 180000,
       "priceNote": "El valor final se confirma en la valoración, según lo que necesites.",
       "duration": "[Duración aproximada]",
       "mode": "Presencial en sede",
-      "who": "Medicina integral",
+      "who": "Salud sensorial y bienestar integral",
       "short": "Acompañamiento médico con metas realistas, plan de alimentación y seguimiento.",
       "description": "Acompañamiento médico con metas realistas, plan de alimentación y seguimiento.",
       "includes": [
@@ -884,7 +1217,7 @@
       "image": null,
       "tone": "ph4",
       "cta": "Agendar por WhatsApp",
-      "waMessage": "Hola, quiero agendar nutrición y control de peso.",
+      "waMessage": "Hola, quiero agendar: Nutrición y control de peso.",
       "active": true,
       "featured": true
     }
@@ -902,80 +1235,82 @@
         "[Especialización, institución]"
       ],
       "services": [
-        "SV-1005",
-        "SV-1006",
-        "SV-1007",
-        "SV-1008"
-      ],
-      "instagram": "",
-      "waMessage": "Hola, quiero agendar una valoración con la Dra. Paula Londoño.",
-      "photo": "dra-consulta",
-      "tone": "ph2",
-      "active": true
-    },
-    {
-      "id": "SP-2",
-      "title": "Dr.",
-      "name": "[Nombre del especialista]",
-      "role": "Oftalmología",
-      "registry": "",
-      "bio": "",
-      "studies": [
-        ""
-      ],
-      "services": [
+        "SV-1013",
+        "SV-1015",
         "SV-1001",
-        "SV-1003"
-      ],
-      "instagram": "",
-      "waMessage": "Hola, quiero agendar una consulta de oftalmología.",
-      "photo": null,
-      "tone": "ph4",
-      "active": true
-    },
-    {
-      "id": "SP-3",
-      "title": "Dr.",
-      "name": "[Nombre del especialista]",
-      "role": "Microinjerto y estética capilar",
-      "registry": "",
-      "bio": "",
-      "studies": [
-        ""
-      ],
-      "services": [
+        "SV-1002",
         "SV-1009",
         "SV-1010",
         "SV-1011",
         "SV-1012"
       ],
       "instagram": "",
-      "waMessage": "Hola, quiero agendar una valoración capilar.",
-      "photo": null,
-      "tone": "ph3",
+      "waMessage": "Hola, quiero agendar una valoración con la Dra. Paula Londoño.",
+      "photo": "equipo-paula",
+      "tone": "ph2",
+      "active": true
+    },
+    {
+      "id": "SP-2",
+      "title": "Dr.",
+      "name": "Mauricio Andrés Muñoz G.",
+      "role": "Microcirugía ocular y facial",
+      "registry": "",
+      "bio": "",
+      "studies": [
+        "Médico cirujano · [Universidad]",
+        "[Especialización, institución]"
+      ],
+      "services": [
+        "SV-1001",
+        "SV-1002",
+        "SV-1003"
+      ],
+      "instagram": "",
+      "waMessage": "Hola, quiero agendar una valoración con el Dr. Mauricio Muñoz.",
+      "photo": "equipo-mauricio",
+      "tone": "ph4",
       "active": true
     },
     {
       "id": "SP-4",
-      "title": "Dra.",
+      "title": "",
+      "name": "[Nombre de la especialista]",
+      "role": "[Área de atención]",
+      "registry": "",
+      "bio": "",
+      "studies": [
+        ""
+      ],
+      "services": [],
+      "instagram": "",
+      "waMessage": "Hola, quiero agendar una valoración en MÍO.",
+      "photo": "equipo-especialista",
+      "tone": "ph6",
+      "active": true
+    },
+    {
+      "id": "SP-3",
+      "title": "Dr.",
       "name": "[Nombre del especialista]",
-      "role": "Medicina integral",
+      "role": "Microinjerto capilar, de cejas y pestañas",
       "registry": "",
       "bio": "",
       "studies": [
         ""
       ],
       "services": [
-        "SV-1013",
-        "SV-1014",
-        "SV-1015",
-        "SV-1016"
+        "SV-1004",
+        "SV-1005",
+        "SV-1006",
+        "SV-1007",
+        "SV-1008"
       ],
       "instagram": "",
-      "waMessage": "Hola, quiero agendar una consulta de medicina integral.",
+      "waMessage": "Hola, quiero agendar una valoración capilar.",
       "photo": null,
-      "tone": "ph6",
-      "active": true
+      "tone": "ph3",
+      "active": false
     }
   ],
   "productCategories": [
@@ -1135,6 +1470,40 @@
       "tone": "ph3",
       "active": true,
       "featured": false
+    }
+  ],
+  "users": [
+    {
+      "id": "U-1",
+      "name": "Paula Londoño",
+      "email": "admin@mio.test",
+      "role": "admin",
+      "active": true,
+      "owner": true
+    },
+    {
+      "id": "U-2",
+      "name": "[Nombre de recepción]",
+      "email": "recepcion@mio.test",
+      "role": "recepcion",
+      "active": true,
+      "owner": false
+    },
+    {
+      "id": "U-3",
+      "name": "[Nombre de marketing]",
+      "email": "contenido@mio.test",
+      "role": "contenido",
+      "active": true,
+      "owner": false
+    },
+    {
+      "id": "U-4",
+      "name": "[Nombre del contador]",
+      "email": "consulta@mio.test",
+      "role": "consulta",
+      "active": true,
+      "owner": false
     }
   ]
 }

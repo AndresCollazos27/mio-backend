@@ -6,22 +6,22 @@ export const collections = {
   categories: { path: 'service-categories', table: 'service_categories', prefix: 'CT', roles: ['admin','contenido'] },
   services: { path: 'services', table: 'services', prefix: 'SV', roles: ['admin','contenido'] },
   specialists: { path: 'specialists', table: 'specialists', prefix: 'SP', roles: ['admin','contenido'] },
-  productCategories: { path: 'product-categories', table: 'product_categories', prefix: 'PC', roles: ['admin','ventas'] },
-  products: { path: 'products', table: 'products', prefix: 'PR', roles: ['admin','ventas'] },
+  productCategories: { path: 'product-categories', table: 'product_categories', prefix: 'PC', roles: ['admin','recepcion'] },
+  products: { path: 'products', table: 'products', prefix: 'PR', roles: ['admin','recepcion'] },
 };
 
-export function catalogView(key, row, staff = true) {
+export function catalogView(key, row) {
   const item = { ...row.data, id: row.id, name: row.name, active: row.active };
   if (key === 'products' || key === 'services') Object.assign(item, { categoryId: row.category_id, slug: row.slug, price: row.price });
-  if (key === 'products') Object.assign(item, { stock: staff ? row.stock : row.stock - row.reserved, version: row.version });
+  if (key === 'products') Object.assign(item, { stock: row.stock, version: row.version });
   if (key === 'specialists') item.services = row.services || [];
   return item;
 }
 
-export async function listCollection(db, key, staff = true) {
+export async function listCollection(db, key) {
   const def = collections[key];
   const extra = key === 'specialists' ? ",COALESCE((SELECT jsonb_agg(service_id ORDER BY service_id) FROM specialist_services WHERE specialist_id=t.id),'[]') AS services" : '';
-  return (await db.query(`SELECT t.*${extra} FROM ${def.table} t ORDER BY position,id`)).rows.map((row) => catalogView(key, row, staff));
+  return (await db.query(`SELECT t.*${extra} FROM ${def.table} t ORDER BY position,id`)).rows.map((row) => catalogView(key, row));
 }
 
 export async function writeCatalog(db, key, item, existingId = null) {
@@ -34,7 +34,6 @@ export async function writeCatalog(db, key, item, existingId = null) {
     if (!current && !['categories','productCategories'].includes(key)) fail(404, 'No encontramos el registro.', 'NOT_FOUND');
     if (key === 'products' && version === undefined) fail(428, 'Recarga el producto antes de guardarlo.', 'VERSION_REQUIRED');
     if (key === 'products' && current && current.version !== version) fail(409, 'El producto cambió mientras lo editabas. Descarta el borrador y vuelve a editar para conservar el inventario actual.', 'STALE_PRODUCT');
-    if (key === 'products' && current && stock < current.reserved) fail(409, `Hay ${current.reserved} unidades reservadas en pagos pendientes.`, 'STOCK_RESERVED');
   }
   const columns = ['id','name','active','data'];
   const values = [itemId, name, active, JSON.stringify(data)];
@@ -101,15 +100,14 @@ export async function catalogRoutes(app) {
         const previous = await settings(db, key, true);
         if (key === 'content') Object.assign(body, { updatedAt: new Date().toISOString(), updatedBy: req.user.name });
         if (key === 'store') {
-          body.payment = previous.payment;
+          // La fecha de publicación de un texto legal la pone el servidor y solo cambia si cambió el texto.
           for (const doc of ['terminos','datos']) {
             const value = body.legal[doc];
             const old = previous.legal[doc];
-            const changed = ['title','body','required'].some((field) => value[field] !== old[field]);
+            const changed = ['title','body'].some((field) => value[field] !== old[field]);
             value.updatedAt = changed ? new Date(Math.max(Date.now(), (Date.parse(old.updatedAt) || 0) + 1)).toISOString() : old.updatedAt;
           }
         }
-        if (key === 'contact' && !body.ordersEmail) body.ordersEmail = previous.ordersEmail;
         await saveSetting(db, key, body);
         await audit(db, req.user, `${key}.update`);
         return body;

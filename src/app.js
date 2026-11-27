@@ -10,15 +10,13 @@ import { AppError, fail } from './lib/core.js';
 import { installAuth } from './modules/auth.js';
 import { catalogRoutes } from './modules/catalog.js';
 import { usersRoutes } from './modules/users.js';
-import { ordersRoutes, orderLock, releaseExpired } from './modules/orders.js';
 import { bootstrapRoutes } from './modules/bootstrap.js';
 import { uploadRoutes } from './modules/uploads.js';
 import { createMailWorker } from './modules/mail.js';
-import { transaction } from './db/pool.js';
 
 export async function buildApp({ config, pool }) {
   const app = Fastify({
-    logger: config.isTest ? false : { level: config.LOG_LEVEL, redact: ['req.headers.cookie','req.headers.authorization','req.headers.x-order-token','res.headers.set-cookie'] },
+    logger: config.isTest ? false : { level: config.LOG_LEVEL, redact: ['req.headers.cookie','req.headers.authorization','res.headers.set-cookie'] },
     trustProxy: config.TRUST_PROXY, bodyLimit: 512 * 1024, forceCloseConnections: true,
     // No registrar URL con parámetros potencialmente sensibles.
     logController: new LogController({ disableRequestLogging: true }),
@@ -55,26 +53,14 @@ export async function buildApp({ config, pool }) {
   await fs.mkdir(imageDir, { recursive: true });
   await app.register(fastifyStatic, { root: imageDir, prefix: '/uploads/images/', index: false, dotfiles: 'deny', immutable: true, maxAge: '365d' });
   app.get('/api/health', async (_req, reply) => {
-    try { await pool.query('SELECT 1'); return { service: 'mio-api', status: 'ok', database: 'ok', paymentMode: config.PAYMENT_MODE }; }
+    try { await pool.query('SELECT 1'); return { service: 'mio-api', status: 'ok', database: 'ok' }; }
     catch { return reply.code(503).send({ status: 'unavailable', database: 'unavailable' }); }
   });
   app.get('/api/openapi.json', async (_req, reply) => reply.type('application/json').send(await fs.readFile(new URL('../docs/openapi.json', import.meta.url), 'utf8')));
-  for (const routes of [catalogRoutes, usersRoutes, ordersRoutes, bootstrapRoutes, uploadRoutes]) await app.register(routes);
+  for (const routes of [catalogRoutes, usersRoutes, bootstrapRoutes, uploadRoutes]) await app.register(routes);
   const mailWorker = createMailWorker(app);
   app.decorate('mailWorker', mailWorker);
-  let sweepTimer;
-  let sweeping;
-  app.addHook('onReady', async () => {
-    mailWorker.start();
-    if (!config.isTest) {
-      sweepTimer = setInterval(() => {
-        if (sweeping) return;
-        sweeping = transaction(pool, async (db) => { await orderLock(db); await releaseExpired(db); })
-          .catch((err) => app.log.error({ err }, 'No se liberaron las reservas')).finally(() => { sweeping = null; });
-      }, 30000);
-      sweepTimer.unref();
-    }
-  });
-  app.addHook('onClose', async () => { clearInterval(sweepTimer); await sweeping; await mailWorker.stop(); });
+  app.addHook('onReady', async () => { mailWorker.start(); });
+  app.addHook('onClose', async () => { await mailWorker.stop(); });
   return app;
 }

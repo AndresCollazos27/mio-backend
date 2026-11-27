@@ -4,12 +4,11 @@ import { readFileSync } from 'node:fs';
 import { loadConfig } from '../src/config/env.js';
 
 const base = { DATABASE_URL: 'postgres://example:example@127.0.0.1/example' };
-const production = { ...base, NODE_ENV: 'production', COOKIE_SECURE: 'true', PAYMENT_MODE: 'disabled', PUBLIC_APP_URL: 'https://mio.test' };
+const production = { ...base, NODE_ENV: 'production', COOKIE_SECURE: 'true', PUBLIC_APP_URL: 'https://mio.test' };
 
 test('configuración local válida normaliza y elimina orígenes repetidos', () => {
   const config = loadConfig({ ...base, ALLOWED_ORIGINS: 'http://localhost:5173/, http://localhost:4173, http://localhost:5173' });
   assert.deepEqual(config.allowedOrigins, ['http://localhost:5173', 'http://localhost:4173']);
-  assert.equal(config.PAYMENT_MODE, 'local');
 });
 
 test('la configuración local distribuida admite localhost y 127.0.0.1 en desarrollo y preview', () => {
@@ -41,12 +40,11 @@ test('la lista CSRF rechaza orígenes opacos, rutas y credenciales', () => {
   }
 });
 
-test('producción exige orígenes HTTPS y mantiene deshabilitado el pago local', () => {
+test('producción exige orígenes HTTPS y cookies seguras', () => {
   assert.deepEqual(loadConfig(production).allowedOrigins, ['https://mio.test']);
   assert.equal(loadConfig({ ...production, PUBLIC_APP_URL: 'HTTPS://MIO.TEST/' }).publicAppUrl, 'https://mio.test');
   assert.throws(() => loadConfig({ ...production, ALLOWED_ORIGINS: 'http://mio.test' }), /ALLOWED_ORIGINS/);
   assert.throws(() => loadConfig({ ...production, ALLOWED_ORIGINS: 'null' }), /ALLOWED_ORIGINS/);
-  assert.throws(() => loadConfig({ ...production, PAYMENT_MODE: 'local' }), /Producción requiere/);
   assert.throws(() => loadConfig({ ...production, COOKIE_SECURE: 'false' }), /Producción requiere/);
   assert.throws(() => loadConfig({ ...production, PUBLIC_APP_URL: 'http://mio.test' }), /Producción requiere/);
 });

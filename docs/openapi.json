@@ -3,7 +3,7 @@
   "info": {
     "title": "MIO API",
     "version": "1.0.0",
-    "description": "API de MIO. Montos enteros en COP. Sesión en cookie httpOnly; escrituras requieren Origin permitido. Pagos locales de prueba, sin cobros reales."
+    "description": "API de MÍO. Montos enteros en COP. Sesión en cookie httpOnly; escrituras requieren Origin permitido. La tienda es un catálogo: los productos se compran en la sede."
   },
   "servers": [
     {
@@ -25,13 +25,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "service": {
+                      "type": "string"
+                    },
                     "status": {
                       "type": "string"
                     },
                     "database": {
-                      "type": "string"
-                    },
-                    "paymentMode": {
                       "type": "string"
                     }
                   }
@@ -145,7 +145,7 @@
     "/bootstrap": {
       "get": {
         "summary": "Contenido público y datos privados según sesión",
-        "description": "Nunca devuelve hashes ni tokens. Público: solo contenido activo; usuarios y seguridad solo para admin. Pedidos: admin, ventas y consulta. Stock público excluye reservas; stock del panel de ventas representa unidades físicas. Incluye los últimos 100 pedidos y orderSummary calculado sobre todo el historial. Las ventas se asignan a la fecha de aprobación del pago, en America/Bogota.",
+        "description": "Nunca devuelve hashes ni tokens. Público: solo contenido activo; usuarios y seguridad solo para admin. admin y recepcion ven también productos y categorías inactivos.",
         "security": [],
         "parameters": [],
         "responses": {
@@ -166,14 +166,7 @@
                       "$ref": "#/components/schemas/seo"
                     },
                     "store": {
-                      "oneOf": [
-                        {
-                          "$ref": "#/components/schemas/store"
-                        },
-                        {
-                          "$ref": "#/components/schemas/PublicStore"
-                        }
-                      ]
+                      "$ref": "#/components/schemas/store"
                     },
                     "security": {
                       "$ref": "#/components/schemas/security"
@@ -212,44 +205,6 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/User"
-                      }
-                    },
-                    "orders": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Order"
-                      }
-                    },
-                    "weeklySales": {
-                      "type": "array",
-                      "items": {
-                        "type": "integer"
-                      }
-                    },
-                    "orderSummary": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "monthTotal": {
-                          "type": "integer"
-                        },
-                        "monthCount": {
-                          "type": "integer"
-                        },
-                        "weekCount": {
-                          "type": "integer"
-                        },
-                        "toShipCount": {
-                          "type": "integer"
-                        },
-                        "pickup": {
-                          "type": "integer"
-                        }
                       }
                     }
                   }
@@ -3345,7 +3300,7 @@
     "/product-categories": {
       "get": {
         "summary": "Listar productCategories",
-        "description": "Roles: admin, ventas.",
+        "description": "Roles: admin, recepcion.",
         "security": [
           {
             "session": []
@@ -3470,7 +3425,7 @@
       },
       "post": {
         "summary": "Crear productCategories",
-        "description": "Roles: admin, ventas.",
+        "description": "Roles: admin, recepcion.",
         "security": [
           {
             "session": []
@@ -3614,7 +3569,7 @@
     "/product-categories/{id}": {
       "put": {
         "summary": "Guardar productCategories",
-        "description": "Roles: admin, ventas. Categorías admiten creación por PUT con identificador elegido por el frontend.",
+        "description": "Roles: admin, recepcion. Categorías admiten creación por PUT con identificador elegido por el frontend.",
         "security": [
           {
             "session": []
@@ -3764,7 +3719,7 @@
       },
       "delete": {
         "summary": "Eliminar productCategories",
-        "description": "Roles: admin, ventas. Devuelve 409 si tiene relaciones que impiden borrarlo.",
+        "description": "Roles: admin, recepcion. Devuelve 409 si tiene relaciones que impiden borrarlo.",
         "security": [
           {
             "session": []
@@ -3899,7 +3854,7 @@
     "/product-categories/order": {
       "put": {
         "summary": "Ordenar productCategories",
-        "description": "Roles: admin, ventas. Exige todos los identificadores existentes, sin repetidos.",
+        "description": "Roles: admin, recepcion. Exige todos los identificadores existentes, sin repetidos.",
         "security": [
           {
             "session": []
@@ -4048,7 +4003,7 @@
     "/products": {
       "get": {
         "summary": "Listar products",
-        "description": "Roles: admin, ventas.",
+        "description": "Roles: admin, recepcion.",
         "security": [
           {
             "session": []
@@ -4173,7 +4128,7 @@
       },
       "post": {
         "summary": "Crear products",
-        "description": "Roles: admin, ventas.",
+        "description": "Roles: admin, recepcion.",
         "security": [
           {
             "session": []
@@ -4317,7 +4272,7 @@
     "/products/{id}": {
       "put": {
         "summary": "Guardar products",
-        "description": "Roles: admin, ventas. Categorías admiten creación por PUT con identificador elegido por el frontend. Exige version del producto leído: falta=428, cambió=409 STALE_PRODUCT. Esto evita restaurar stock vendido desde un formulario antiguo.",
+        "description": "Roles: admin, recepcion. Categorías admiten creación por PUT con identificador elegido por el frontend. Exige version del producto leído: falta=428, cambió=409 STALE_PRODUCT. Esto evita restaurar stock vendido desde un formulario antiguo.",
         "security": [
           {
             "session": []
@@ -4467,7 +4422,7 @@
       },
       "delete": {
         "summary": "Eliminar products",
-        "description": "Roles: admin, ventas. Devuelve 409 si tiene relaciones que impiden borrarlo.",
+        "description": "Roles: admin, recepcion. Devuelve 409 si tiene relaciones que impiden borrarlo.",
         "security": [
           {
             "session": []
@@ -4602,7 +4557,7 @@
     "/products/order": {
       "put": {
         "summary": "Ordenar products",
-        "description": "Roles: admin, ventas. Exige todos los identificadores existentes, sin repetidos.",
+        "description": "Roles: admin, recepcion. Exige todos los identificadores existentes, sin repetidos.",
         "security": [
           {
             "session": []
@@ -5183,7 +5138,7 @@
     "/store": {
       "put": {
         "summary": "Guardar store",
-        "description": "Solo admin. La configuración del pago se controla desde el servidor.",
+        "description": "Solo admin.",
         "security": [
           {
             "session": []
@@ -5327,7 +5282,7 @@
     "/security": {
       "put": {
         "summary": "Guardar security",
-        "description": "Solo admin. La configuración del pago se controla desde el servidor.",
+        "description": "Solo admin.",
         "security": [
           {
             "session": []
@@ -5361,846 +5316,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/security"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/orders": {
-      "post": {
-        "summary": "Crear pedido y reservar unidades",
-        "description": "Calcula precios y envío desde la BD. Agrega líneas repetidas. Reserva 30 minutos por defecto. Falta de stock:409. No descuenta stock físico hasta aprobar. En modo disabled:503. consent incluye termsVersion y dataVersion vigentes; si cambiaron devuelve409 LEGAL_CHANGED. Las aceptaciones se exigen cuando el documento tiene required=true.",
-        "security": [],
-        "parameters": [
-          {
-            "name": "Origin",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "http://localhost:5173"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrderInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Operación completada.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "order": {
-                      "$ref": "#/components/schemas/Order"
-                    },
-                    "checkoutUrl": {
-                      "type": "string"
-                    },
-                    "accessToken": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "summary": "Historial paginado",
-        "description": "Roles admin, ventas y consulta.",
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200,
-              "default": 100
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "name": "q",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "maxLength": 200
-            },
-            "description": "Búsqueda literal por referencia o cliente."
-          },
-          {
-            "name": "range",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "todo",
-                "hoy",
-                "7",
-                "30"
-              ]
-            }
-          },
-          {
-            "name": "pay",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "todos",
-                "pendiente",
-                "aprobado",
-                "rechazado",
-                "anulado",
-                "error"
-              ]
-            }
-          },
-          {
-            "name": "ship",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "todos",
-                "pendiente",
-                "en-preparacion",
-                "enviado",
-                "listo",
-                "entregado",
-                "cancelado"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Operación completada.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Order"
-                      }
-                    },
-                    "limit": {
-                      "type": "integer"
-                    },
-                    "offset": {
-                      "type": "integer"
-                    },
-                    "total": {
-                      "type": "integer",
-                      "description": "Total con los filtros aplicados, independiente de la página."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/orders/{ref}": {
-      "get": {
-        "summary": "Consultar pedido privado",
-        "description": "Token de su comprador o sesión admin/ventas/consulta. Sin autorización devuelve404.",
-        "security": [
-          {
-            "orderAccess": []
-          },
-          {
-            "session": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "ref",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Operación completada.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Order"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/orders/{ref}/payments/local": {
-      "post": {
-        "summary": "Resolver un pago local de prueba",
-        "description": "Solo desarrollo/test con PAYMENT_MODE=local. Exige token del comprador. Aprobar repetidamente es idempotente. Estado final distinto:409. Descuenta inventario y encola correo en una transacción. No es un webhook de una pasarela real.",
-        "security": [
-          {
-            "orderAccess": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "ref",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Origin",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "http://localhost:5173"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "status"
-                ],
-                "properties": {
-                  "status": {
-                    "enum": [
-                      "aprobado",
-                      "pendiente",
-                      "rechazado",
-                      "anulado",
-                      "error"
-                    ]
-                  },
-                  "method": {
-                    "enum": [
-                      "Tarjeta",
-                      "PSE",
-                      "Billetera digital"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Operación completada.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Order"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Solicitud rechazada; consulta message y code.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/orders/{id}/shipping": {
-      "patch": {
-        "summary": "Actualizar entrega y notificar",
-        "description": "Roles admin y ventas. Requiere pago aprobado. listo solo para sede; enviado solo para domicilio. Cambiar entrega no reembolsa ni repone inventario. Flujo: pendiente → en-preparacion → enviado/listo → entregado; cancelado es terminal. Repetir el estado es idempotente; retrocesos y saltos inválidos devuelven409.",
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Origin",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "http://localhost:5173"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "status"
-                ],
-                "properties": {
-                  "status": {
-                    "enum": [
-                      "pendiente",
-                      "en-preparacion",
-                      "enviado",
-                      "listo",
-                      "entregado",
-                      "cancelado"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Operación completada.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Order"
                 }
               }
             }
@@ -6475,8 +5590,8 @@
                   "role": {
                     "enum": [
                       "admin",
+                      "recepcion",
                       "contenido",
-                      "ventas",
                       "consulta"
                     ]
                   }
@@ -6641,8 +5756,8 @@
                   "role": {
                     "enum": [
                       "admin",
+                      "recepcion",
                       "contenido",
-                      "ventas",
                       "consulta"
                     ]
                   }
@@ -7053,7 +6168,7 @@
     "/uploads": {
       "post": {
         "summary": "Subir imagen",
-        "description": "Roles admin, contenido y ventas. Máximo5MB por defecto. Verifica bytes reales, limita dimensiones y convierte a WebP sin metadatos. URL pública en /uploads/images/.",
+        "description": "Roles admin, contenido y recepcion. Máximo 5 MB por defecto. Verifica bytes reales, limita dimensiones y convierte a WebP sin metadatos. URL pública en /uploads/images/.",
         "security": [
           {
             "session": []
@@ -7216,12 +6331,6 @@
         "in": "cookie",
         "name": "mio-sid",
         "description": "En producción: __Host-mio-sid, cookie Secure."
-      },
-      "orderAccess": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "X-Order-Token",
-        "description": "accessToken entregado al crear el pedido. Se guarda solo su hash en la BD."
       }
     },
     "schemas": {
@@ -7270,8 +6379,8 @@
             "type": "string",
             "enum": [
               "admin",
+              "recepcion",
               "contenido",
-              "ventas",
               "consulta"
             ]
           },
@@ -7304,320 +6413,6 @@
         ],
         "additionalProperties": false
       },
-      "OrderInput": {
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 200
-              },
-              "docType": {
-                "type": "string",
-                "enum": [
-                  "CC",
-                  "CE",
-                  "NIT",
-                  "PA"
-                ]
-              },
-              "doc": {
-                "type": "string",
-                "pattern": "^[0-9A-Za-z-]{5,15}$"
-              },
-              "email": {
-                "type": "string",
-                "maxLength": 254,
-                "format": "email",
-                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-              },
-              "phone": {
-                "type": "string",
-                "maxLength": 30
-              }
-            },
-            "required": [
-              "name",
-              "docType",
-              "doc",
-              "email",
-              "phone"
-            ],
-            "additionalProperties": false
-          },
-          "delivery": {
-            "type": "object",
-            "properties": {
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "domicilio",
-                  "sede"
-                ]
-              },
-              "address": {
-                "type": "string",
-                "maxLength": 500
-              },
-              "city": {
-                "type": "string",
-                "maxLength": 500
-              },
-              "notes": {
-                "type": "string",
-                "maxLength": 20000
-              }
-            },
-            "required": [
-              "mode",
-              "address",
-              "city",
-              "notes"
-            ],
-            "additionalProperties": false
-          },
-          "items": {
-            "minItems": 1,
-            "maxItems": 50,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "productId": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 100,
-                  "pattern": "^[a-zA-Z0-9_-]+$"
-                },
-                "qty": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 100
-                }
-              },
-              "required": [
-                "productId",
-                "qty"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "consent": {
-            "type": "object",
-            "properties": {
-              "terms": {
-                "type": "boolean"
-              },
-              "data": {
-                "type": "boolean"
-              },
-              "termsVersion": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "dataVersion": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              }
-            },
-            "required": [
-              "terms",
-              "data",
-              "termsVersion",
-              "dataVersion"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "customer",
-          "delivery",
-          "items",
-          "consent"
-        ],
-        "additionalProperties": false
-      },
-      "Order": {
-        "type": "object",
-        "required": [
-          "id",
-          "ref",
-          "createdAt",
-          "customer",
-          "delivery",
-          "items",
-          "subtotal",
-          "shippingFee",
-          "total",
-          "payment",
-          "shipping"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "ref": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "customer": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 200
-              },
-              "docType": {
-                "type": "string",
-                "enum": [
-                  "CC",
-                  "CE",
-                  "NIT",
-                  "PA"
-                ]
-              },
-              "doc": {
-                "type": "string",
-                "pattern": "^[0-9A-Za-z-]{5,15}$"
-              },
-              "email": {
-                "type": "string",
-                "maxLength": 254,
-                "format": "email",
-                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-              },
-              "phone": {
-                "type": "string",
-                "maxLength": 30
-              }
-            },
-            "required": [
-              "name",
-              "docType",
-              "doc",
-              "email",
-              "phone"
-            ],
-            "additionalProperties": false
-          },
-          "delivery": {
-            "type": "object",
-            "properties": {
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "domicilio",
-                  "sede"
-                ]
-              },
-              "address": {
-                "type": "string",
-                "maxLength": 500
-              },
-              "city": {
-                "type": "string",
-                "maxLength": 500
-              },
-              "notes": {
-                "type": "string",
-                "maxLength": 20000
-              }
-            },
-            "required": [
-              "mode",
-              "address",
-              "city",
-              "notes"
-            ],
-            "additionalProperties": false
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "productId": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "price": {
-                  "type": "integer"
-                },
-                "qty": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "subtotal": {
-            "type": "integer"
-          },
-          "shippingFee": {
-            "type": "integer"
-          },
-          "total": {
-            "type": "integer"
-          },
-          "payment": {
-            "type": "object",
-            "properties": {
-              "status": {
-                "enum": [
-                  "aprobado",
-                  "pendiente",
-                  "rechazado",
-                  "anulado",
-                  "error"
-                ]
-              },
-              "ref": {
-                "type": "string"
-              },
-              "method": {
-                "type": "string"
-              },
-              "updatedAt": {
-                "type": "string"
-              },
-              "local": {
-                "type": "boolean"
-              }
-            }
-          },
-          "shipping": {
-            "type": "object",
-            "properties": {
-              "status": {
-                "enum": [
-                  "pendiente",
-                  "en-preparacion",
-                  "enviado",
-                  "listo",
-                  "entregado",
-                  "cancelado"
-                ]
-              },
-              "history": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          }
-        }
-      },
       "categories": {
         "type": "object",
         "properties": {
@@ -7646,6 +6441,10 @@
               "ph5",
               "ph6"
             ]
+          },
+          "short": {
+            "type": "string",
+            "maxLength": 500
           },
           "sub": {
             "type": "string",
@@ -8208,11 +7007,7 @@
                   "maxLength": 500
                 }
               },
-              "mission": {
-                "type": "string",
-                "maxLength": 20000
-              },
-              "vision": {
+              "body": {
                 "type": "string",
                 "maxLength": 20000
               },
@@ -8226,6 +7021,10 @@
                     "type": "null"
                   }
                 ]
+              },
+              "teamAlt": {
+                "type": "string",
+                "maxLength": 500
               }
             },
             "required": [
@@ -8233,9 +7032,9 @@
               "sub",
               "statement",
               "highlights",
-              "mission",
-              "vision",
-              "teamImage"
+              "body",
+              "teamImage",
+              "teamAlt"
             ],
             "additionalProperties": false
           },
@@ -8260,6 +7059,300 @@
               ],
               "additionalProperties": false
             }
+          },
+          "process": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t1": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t2": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "steps": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 20000
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "eyebrow",
+              "t1",
+              "t2",
+              "text",
+              "steps"
+            ],
+            "additionalProperties": false
+          },
+          "space": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t1": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t2": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "videos": {
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "gallery": {
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "caption": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "image",
+                    "caption"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "eyebrow",
+              "t1",
+              "t2",
+              "text",
+              "videos",
+              "gallery"
+            ],
+            "additionalProperties": false
+          },
+          "backing": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t1": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t2": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "seals": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "icon": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100,
+                      "pattern": "^[a-zA-Z0-9_-]+$"
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 20000
+                    }
+                  },
+                  "required": [
+                    "icon",
+                    "title",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "mission": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "vision": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "values": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 20000
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "eyebrow",
+              "t1",
+              "t2",
+              "text",
+              "seals",
+              "mission",
+              "vision",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "faq": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t1": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "t2": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "items": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "q": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "a": {
+                      "type": "string",
+                      "maxLength": 20000
+                    }
+                  },
+                  "required": [
+                    "q",
+                    "a"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "eyebrow",
+              "t1",
+              "t2",
+              "text",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "closing": {
+            "type": "object",
+            "properties": {
+              "cta": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "cta2": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "cta2Message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "showCta2": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "cta",
+              "cta2",
+              "cta2Message",
+              "showCta2"
+            ],
+            "additionalProperties": false
           },
           "heads": {
             "type": "object",
@@ -8399,16 +7492,12 @@
               "legal": {
                 "type": "string",
                 "maxLength": 500
-              },
-              "showPayment": {
-                "type": "boolean"
               }
             },
             "required": [
               "l1",
               "l2",
-              "legal",
-              "showPayment"
+              "legal"
             ],
             "additionalProperties": false
           },
@@ -8438,6 +7527,11 @@
           "marqueeSpeed",
           "about",
           "pillars",
+          "process",
+          "space",
+          "backing",
+          "faq",
+          "closing",
           "heads",
           "footer",
           "hidden",
@@ -8456,6 +7550,17 @@
           "address": {
             "type": "string",
             "maxLength": 500
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "city": {
             "type": "string",
@@ -8510,20 +7615,6 @@
             "maxLength": 500
           },
           "email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 254,
-                "format": "email",
-                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-              },
-              {
-                "type": "string",
-                "const": ""
-              }
-            ]
-          },
-          "ordersEmail": {
             "anyOf": [
               {
                 "type": "string",
@@ -8911,59 +8002,6 @@
                   "image"
                 ],
                 "additionalProperties": false
-              },
-              "carrito": {
-                "type": "object",
-                "properties": {
-                  "label": {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  "hint": {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  "slug": {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  "locked": {
-                    "type": "boolean"
-                  },
-                  "title": {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  "desc": {
-                    "type": "string",
-                    "maxLength": 20000
-                  },
-                  "index": {
-                    "type": "boolean"
-                  },
-                  "image": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 2048
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "label",
-                  "hint",
-                  "slug",
-                  "locked",
-                  "title",
-                  "desc",
-                  "index",
-                  "image"
-                ],
-                "additionalProperties": false
               }
             },
             "required": [
@@ -8971,8 +8009,7 @@
               "tienda",
               "servicio",
               "producto",
-              "legal",
-              "carrito"
+              "legal"
             ],
             "additionalProperties": false
           },
@@ -9010,61 +8047,21 @@
       "store": {
         "type": "object",
         "properties": {
-          "shippingFee": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000000
-          },
-          "pickupAddress": {
-            "type": "string",
-            "maxLength": 500
-          },
-          "alertsEmail": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 254,
-                "format": "email",
-                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-              },
-              {
-                "type": "string",
-                "const": ""
-              }
-            ]
-          },
-          "payment": {
+          "inStore": {
             "type": "object",
             "properties": {
-              "mode": {
+              "note": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "waMessage": {
                 "type": "string",
                 "maxLength": 500
-              },
-              "methods": {
-                "type": "string",
-                "maxLength": 500
-              },
-              "webhook": {
-                "type": "string",
-                "maxLength": 500
-              },
-              "lastEvent": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
               }
             },
             "required": [
-              "mode",
-              "methods",
-              "webhook",
-              "lastEvent"
+              "note",
+              "waMessage"
             ],
             "additionalProperties": false
           },
@@ -9082,9 +8079,6 @@
                     "type": "string",
                     "maxLength": 20000
                   },
-                  "required": {
-                    "type": "boolean"
-                  },
                   "updatedAt": {
                     "type": "string",
                     "maxLength": 500
@@ -9093,7 +8087,6 @@
                 "required": [
                   "title",
                   "body",
-                  "required",
                   "updatedAt"
                 ],
                 "additionalProperties": false
@@ -9109,9 +8102,6 @@
                     "type": "string",
                     "maxLength": 20000
                   },
-                  "required": {
-                    "type": "boolean"
-                  },
                   "updatedAt": {
                     "type": "string",
                     "maxLength": 500
@@ -9120,7 +8110,6 @@
                 "required": [
                   "title",
                   "body",
-                  "required",
                   "updatedAt"
                 ],
                 "additionalProperties": false
@@ -9134,8 +8123,7 @@
           }
         },
         "required": [
-          "shippingFee",
-          "pickupAddress",
+          "inStore",
           "legal"
         ],
         "additionalProperties": false
@@ -9170,106 +8158,6 @@
         "required": [
           "twoFactor",
           "idleMinutes"
-        ],
-        "additionalProperties": false
-      },
-      "PublicStore": {
-        "type": "object",
-        "properties": {
-          "shippingFee": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000000
-          },
-          "pickupAddress": {
-            "type": "string",
-            "maxLength": 500
-          },
-          "payment": {
-            "type": "object",
-            "required": [
-              "mode",
-              "methods"
-            ],
-            "properties": {
-              "mode": {
-                "type": "string"
-              },
-              "methods": {
-                "type": "string"
-              }
-            },
-            "additionalProperties": false
-          },
-          "legal": {
-            "type": "object",
-            "properties": {
-              "terminos": {
-                "type": "object",
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  "body": {
-                    "type": "string",
-                    "maxLength": 20000
-                  },
-                  "required": {
-                    "type": "boolean"
-                  },
-                  "updatedAt": {
-                    "type": "string",
-                    "maxLength": 500
-                  }
-                },
-                "required": [
-                  "title",
-                  "body",
-                  "required",
-                  "updatedAt"
-                ],
-                "additionalProperties": false
-              },
-              "datos": {
-                "type": "object",
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  "body": {
-                    "type": "string",
-                    "maxLength": 20000
-                  },
-                  "required": {
-                    "type": "boolean"
-                  },
-                  "updatedAt": {
-                    "type": "string",
-                    "maxLength": 500
-                  }
-                },
-                "required": [
-                  "title",
-                  "body",
-                  "required",
-                  "updatedAt"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "terminos",
-              "datos"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "shippingFee",
-          "pickupAddress",
-          "legal"
         ],
         "additionalProperties": false
       }

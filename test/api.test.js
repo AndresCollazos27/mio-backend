@@ -12,25 +12,17 @@ import { hashPassword } from '../src/modules/auth.js';
 import { hash, saveSetting } from '../src/lib/core.js';
 import { seed } from '../scripts/seed.js';
 import { migrate } from '../src/db/migrate.js';
+import { ROLES } from '../src/lib/schemas.js';
 
 const origin = 'http://localhost:5173';
 const password = 'PruebasMio2026!';
 const databaseName = `mio_test_${process.pid}_${Date.now()}`;
-let app, pool, admin, config, uploadDir, legalVersions;
+let app, pool, admin, config, uploadDir;
 let cookies = {};
 let requestNumber = 0;
 const request = (method, url, payload, cookie, headers = {}) => app.inject({ method, url, payload, remoteAddress: `127.0.0.${(++requestNumber % 200) + 1}`, headers: { origin, ...(cookie ? { cookie } : {}), ...headers } });
 const cookieOf = (res, name = 'mio-sid') => res.cookies.filter((c) => c.name === name).map((c) => `${c.name}=${c.value}`).join('; ');
 const bootstrap = async (role = 'admin') => (await request('GET', '/api/bootstrap', undefined, cookies[role])).json();
-const customer = { name: 'Cliente de Prueba', docType: 'CC', doc: '1234567890', email: 'cliente@mio.test', phone: '3001234567' };
-const payload = (productId = 'PR-1001', qty = 1) => ({ customer, delivery: { mode: 'domicilio', address: 'Calle 10 numero 20', city: 'Bogotá', notes: '' }, items: [{ productId, qty }], consent: { terms: true, data: true, ...legalVersions } });
-const createOrder = async (body = payload()) => {
-  const res = await request('POST', '/api/orders', body);
-  assert.equal(res.statusCode, 201, res.body);
-  return res.json();
-};
-const pay = (order, status = 'aprobado') => request('POST', `/api/orders/${order.order.ref}/payments/local`, { status, method: 'PSE' }, undefined, { 'x-order-token': order.accessToken });
-
 before(async () => {
   if (!process.env.DATABASE_ADMIN_URL) throw new Error('Las pruebas necesitan DATABASE_ADMIN_URL para crear una BD temporal independiente.');
   const adminUrl = new URL(process.env.DATABASE_ADMIN_URL);
@@ -44,13 +36,13 @@ before(async () => {
   uploadDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mio-api-tests-'));
   config = loadConfig({ ...process.env, NODE_ENV: 'test', DATABASE_URL: adminUrl.href, UPLOAD_DIR: uploadDir, MAIL_WORKER_ENABLED: 'false', SMTP_HOST: '127.0.0.1', LOG_LEVEL: 'silent' });
   await seed(pool, config);
-  const legal = (await pool.query("SELECT data->'legal' AS legal FROM settings WHERE key='store'")).rows[0].legal;
-  legalVersions = { termsVersion: legal.terminos.updatedAt, dataVersion: legal.datos.updatedAt };
+  // init.sql trae los usuarios del contenido inicial sin contraseña; las pruebas usan los suyos.
+  await pool.query('DELETE FROM users');
   const passwordHash = await hashPassword(password);
-  for (const role of ['admin','contenido','ventas','consulta']) await pool.query('INSERT INTO users(id,name,email,role,password_hash,owner) VALUES ($1,$2,$3,$4,$5,$6)', [`TEST-${role}`, `Prueba ${role}`, `${role}@mio.test`, role, passwordHash, role === 'admin']);
+  for (const role of ROLES) await pool.query('INSERT INTO users(id,name,email,role,password_hash,owner) VALUES ($1,$2,$3,$4,$5,$6)', [`TEST-${role}`, `Prueba ${role}`, `${role}@mio.test`, role, passwordHash, role === 'admin']);
   app = await buildApp({ config, pool });
   await app.ready();
-  for (const role of ['admin','contenido','ventas','consulta']) {
+  for (const role of ROLES) {
     const res = await request('POST','/api/auth/login', { email: `${role}@mio.test`, password });
     assert.equal(res.statusCode,200,res.body);
     cookies[role] = cookieOf(res);
@@ -64,16 +56,15 @@ after(async () => {
   if (uploadDir && path.dirname(uploadDir) === os.tmpdir() && path.basename(uploadDir).startsWith('mio-api-tests-')) await fs.rm(uploadDir, { recursive: true });
 });
 
-test('contenido público sin usuarios, pedidos, hashes ni configuración privada', async () => {
+test('contenido público sin usuarios, hashes ni configuración privada', async () => {
   const res = await request('GET','/api/bootstrap');
   assert.equal(res.statusCode,200,res.body);
   const data = res.json();
-  assert.equal(data.services.length,16);
+  assert.equal(data.services.length,22);
   assert.equal(data.products.length,9);
   assert.deepEqual(data.users,[]);
-  assert.deepEqual(data.orders,[]);
-  assert.equal(data.store.alertsEmail,undefined);
-  assert.equal(data.contact.ordersEmail,undefined);
+  assert.equal(data.orders,undefined);
+  assert.equal(data.security.twoFactor,false);
   assert.ok(data.content.slides.every((s) => s.active));
   assert.equal(res.headers['cache-control'],'no-store');
   assert.ok(!res.body.includes('password_hash'));
@@ -100,10 +91,11 @@ test('bloqueo de intentos fallidos se conserva en la base', async () => {
 test('CSRF y permisos se aplican en el servidor', async () => {
   assert.equal((await app.inject({ method:'POST',url:'/api/auth/logout' })).statusCode,403);
   assert.equal((await request('POST','/api/auth/logout',undefined,undefined,{origin:'https://otro.test'})).statusCode,403);
-  for (const role of ['contenido','ventas','consulta']) assert.equal((await request('GET','/api/users',undefined,cookies[role])).statusCode,403);
+  for (const role of ['contenido','recepcion','consulta']) assert.equal((await request('GET','/api/users',undefined,cookies[role])).statusCode,403);
   assert.equal((await request('POST','/api/products',{},cookies.contenido)).statusCode,403);
-  assert.equal((await request('PUT','/api/contact',{},cookies.ventas)).statusCode,403);
-  assert.equal((await request('PATCH','/api/orders/none/shipping',{status:'enviado'},cookies.consulta)).statusCode,403);
+  assert.equal((await request('PUT','/api/contact',{},cookies.recepcion)).statusCode,403);
+  assert.equal((await request('PUT','/api/store',{},cookies.recepcion)).statusCode,403);
+  assert.equal((await request('POST','/api/orders',{})).statusCode,404);
   assert.equal((await request('GET','/api/users')).statusCode,401);
 });
 
@@ -152,9 +144,9 @@ test('CRUD de servicios, categorías y especialistas mantiene relaciones', async
   assert.equal((await request('DELETE','/api/service-categories/test-cat',undefined,cookies.contenido)).statusCode,204);
 });
 test('categoría de producto admite el PUT que usa el frontend al crear', async () => {
-  const res=await request('PUT','/api/product-categories/creada-en-front',{id:'creada-en-front',name:'Creada en front',active:true},cookies.ventas);
+  const res=await request('PUT','/api/product-categories/creada-en-front',{id:'creada-en-front',name:'Creada en front',active:true},cookies.recepcion);
   assert.equal(res.statusCode,200,res.body);
-  assert.equal((await request('DELETE','/api/product-categories/creada-en-front',undefined,cookies.ventas)).statusCode,204);
+  assert.equal((await request('DELETE','/api/product-categories/creada-en-front',undefined,cookies.recepcion)).statusCode,204);
 });
 test('reordenar exige una lista completa sin duplicados', async () => {
   const ids=(await bootstrap()).categories.map(c=>c.id).reverse();
@@ -164,71 +156,10 @@ test('reordenar exige una lista completa sin duplicados', async () => {
 });
 test('entradas malformadas, precios negativos y campos privilegiados se rechazan', async () => {
   const product=(await bootstrap()).products[0];
-  assert.equal((await request('PUT',`/api/products/${product.id}`,{...product,price:-1},cookies.ventas)).statusCode,400);
-  assert.equal((await request('POST','/api/orders',{...payload(),total:1})).statusCode,400);
-  assert.equal((await request('POST','/api/orders',{...payload(),consent:{terms:false,data:true}})).statusCode,400);
+  assert.equal((await request('PUT',`/api/products/${product.id}`,{...product,price:-1},cookies.recepcion)).statusCode,400);
+  assert.equal((await request('PUT','/api/store',{...(await bootstrap()).store,shippingFee:12000},cookies.admin)).statusCode,400);
   assert.equal((await request('PUT','/api/contact',{...(await bootstrap()).contact,mapUrl:'javascript:alert(1)'},cookies.contenido)).statusCode,400);
   assert.equal((await request('POST','/api/users/invite',{name:'Mal',email:'mal@mio.test',role:'admin',owner:true},cookies.admin)).statusCode,400);
-});
-test('pedidos calculan precios y envío en el servidor; acceso privado por token', async () => {
-  const result=await createOrder();
-  assert.equal(result.order.subtotal,38000);
-  assert.equal(result.order.shippingFee,12000);
-  assert.equal(result.order.total,50000);
-  assert.equal((await request('GET',`/api/orders/${result.order.ref}`)).statusCode,404);
-  assert.equal((await request('GET',`/api/orders/${result.order.ref}`,undefined,undefined,{'x-order-token':'0'.repeat(64)})).statusCode,404);
-  assert.equal((await request('GET',`/api/orders/${result.order.ref}`,undefined,undefined,{'x-order-token':result.accessToken})).statusCode,200);
-  assert.equal((await request('GET',`/api/orders/${result.order.ref}`,undefined,cookies.contenido)).statusCode,404);
-  assert.equal((await request('GET',`/api/orders/${result.order.ref}`,undefined,cookies.consulta)).statusCode,200);
-  await pay(result,'rechazado');
-});
-test('aprobar el mismo pago en paralelo descuenta una sola vez y envía notificaciones', async () => {
-  const beforeStock=Number((await pool.query("SELECT stock FROM products WHERE id='PR-1001'")).rows[0].stock);
-  const order=await createOrder();
-  const responses=await Promise.all([pay(order),pay(order),pay(order)]);
-  for(const res of responses) assert.equal(res.statusCode,200,res.body);
-  assert.equal((await pool.query("SELECT stock FROM products WHERE id='PR-1001'")).rows[0].stock,beforeStock-1);
-  assert.equal(Number((await pool.query('SELECT count(*) FROM payment_events WHERE order_id=$1',[order.order.id])).rows[0].count),1);
-  assert.equal((await pay(order,'rechazado')).statusCode,409);
-  const shipping=await request('PATCH',`/api/orders/${order.order.id}/shipping`,{status:'en-preparacion'},cookies.ventas);
-  assert.equal(shipping.statusCode,200,shipping.body);
-  assert.equal(shipping.json().shipping.history.at(-1).status,'en-preparacion');
-  assert.ok(Number((await pool.query('SELECT count(*) FROM message_outbox WHERE subject LIKE $1',[`%${order.order.ref}%`])).rows[0].count)>=3);
-});
-test('compras simultáneas por la última unidad no generan sobreventa', async () => {
-  await pool.query("UPDATE products SET stock=1,reserved=0 WHERE id='PR-1009'");
-  const responses=await Promise.all([request('POST','/api/orders',payload('PR-1009')),request('POST','/api/orders',payload('PR-1009'))]);
-  assert.deepEqual(responses.map(r=>r.statusCode).sort(),[201,409]);
-  const product=(await pool.query("SELECT * FROM products WHERE id='PR-1009'")).rows[0];
-  assert.equal(product.stock,1);
-  assert.equal(product.reserved,1);
-  const saved=responses.find(r=>r.statusCode===201).json();
-  assert.equal((await pay(saved,'rechazado')).statusCode,200);
-  assert.equal((await pool.query("SELECT reserved FROM products WHERE id='PR-1009'")).rows[0].reserved,0);
-});
-test('duplicados de un producto se agregan antes de validar stock', async () => {
-  const body=payload('PR-1009');
-  body.items.push({...body.items[0]});
-  assert.equal((await request('POST','/api/orders',body)).statusCode,409);
-});
-test('pago pendiente conserva stock físico; expirar y rechazar liberan reserva', async () => {
-  const order=await createOrder(payload('PR-1009'));
-  assert.equal((await pay(order,'pendiente')).statusCode,200);
-  assert.equal((await pool.query("SELECT stock FROM products WHERE id='PR-1009'")).rows[0].stock,1);
-  const product=(await bootstrap()).products.find(p=>p.id==='PR-1009');
-  assert.equal((await request('PUT','/api/products/PR-1009',{...product,stock:0},cookies.ventas)).statusCode,409);
-  await pool.query("UPDATE orders SET reservation_expires_at=now()-interval '1 minute' WHERE id=$1",[order.order.id]);
-  await request('GET','/api/bootstrap');
-  assert.equal((await pool.query("SELECT reserved FROM products WHERE id='PR-1009'")).rows[0].reserved,0);
-  const another=await createOrder(payload('PR-1009'));
-  assert.equal((await pay(order)).statusCode,409);
-  assert.equal((await pay(another,'rechazado')).statusCode,200);
-  assert.equal((await pay(another)).statusCode,409);
-});
-test('no se puede despachar un pedido pendiente de pago', async () => {
-  const order=await createOrder();
-  assert.equal((await request('PATCH',`/api/orders/${order.order.id}/shipping`,{status:'enviado'},cookies.ventas)).statusCode,409);
-  await pay(order,'rechazado');
 });
 test('imágenes verificadas por bytes, convertidas a WebP y servidas', async () => {
   const image=await sharp({create:{width:10,height:10,channels:3,background:'#4a3b32'}}).png().toBuffer();
@@ -239,11 +170,11 @@ test('imágenes verificadas por bytes, convertidas a WebP y servidas', async () 
   const read=await request('GET',res.json().url);
   assert.equal(read.statusCode,200);
   assert.match(read.headers['content-type'],/image\/webp/);
-  assert.equal((await request('POST','/api/uploads',multipart(Buffer.from('<svg></svg>'),'image/png'),cookies.ventas,{'content-type':'multipart/form-data; boundary=mio-test'})).statusCode,400);
+  assert.equal((await request('POST','/api/uploads',multipart(Buffer.from('<svg></svg>'),'image/png'),cookies.recepcion,{'content-type':'multipart/form-data; boundary=mio-test'})).statusCode,400);
   assert.equal((await request('POST','/api/uploads',multipart(Buffer.alloc(config.uploadMaxBytes+1)),cookies.admin,{'content-type':'multipart/form-data; boundary=mio-test'})).statusCode,413);
 });
 test('invitación, enlace de un solo uso y revocación de sesiones al recuperar', async () => {
-  const invite=await request('POST','/api/users/invite',{name:'Invitada',email:'invitada@mio.test',role:'ventas'},cookies.admin);
+  const invite=await request('POST','/api/users/invite',{name:'Invitada',email:'invitada@mio.test',role:'recepcion'},cookies.admin);
   assert.equal(invite.statusCode,201,invite.body);
   assert.equal(invite.json().pending,true);
   assert.equal(invite.json().token,undefined);
@@ -314,6 +245,31 @@ test('el rol de aplicación no puede crear tablas ni leer secretos del sistema',
     await assert.rejects(client.query('SELECT rolpassword FROM pg_authid'),/permission denied/);
   } finally { await client.end(); }
 });
-test('el modo de pago local no arranca con configuración de producción', () => {
-  assert.throws(()=>loadConfig({...process.env,NODE_ENV:'production',COOKIE_SECURE:'true',PUBLIC_APP_URL:'https://mio.test',PAYMENT_MODE:'local'}),/Producción requiere/);
+test('producción no arranca sin cookies seguras', () => {
+  assert.throws(()=>loadConfig({...process.env,NODE_ENV:'production',COOKIE_SECURE:'false',PUBLIC_APP_URL:'https://mio.test',ALLOWED_ORIGINS:'https://mio.test'}),/Producción requiere/);
+});
+test('el contenido inicial trae la sede, sus fotos y los usuarios del equipo sin contraseña', async () => {
+  const data=(await request('GET','/api/bootstrap')).json();
+  assert.ok(data.content.space.gallery.length>0);
+  assert.ok(data.content.space.gallery.every((g)=>g.image));
+  assert.deepEqual(data.content.space.videos,['sede-recepcion','sede-sala']);
+  for (const key of ['process','backing','faq','closing']) assert.ok(data.content[key],key);
+  assert.equal(data.content.slides[0].link,'agendar');
+  assert.ok(data.specialists.some((s)=>s.photo==='equipo-paula'));
+  assert.ok(data.store.inStore.waMessage.includes('{producto}'));
+  // Base nueva creada solo con init.sql, como un volumen de Docker recién creado.
+  const name=`mio_seed_${process.pid}_${Date.now()}`;
+  try {
+    await admin.query(`CREATE DATABASE ${name}`);
+    const url=new URL(config.DATABASE_URL); url.pathname=`/${name}`;
+    const db=new pg.Client({connectionString:url.href});
+    await db.connect();
+    try {
+      await db.query((await fs.readFile(new URL('../docker-mio/init.sql', import.meta.url), 'utf8')).split('-- @section schema')[1]);
+      const users=(await db.query('SELECT email,role,owner,password_hash FROM users ORDER BY id')).rows;
+      assert.deepEqual(users.map((u)=>u.role),['admin','recepcion','contenido','consulta']);
+      assert.ok(users.every((u)=>u.password_hash===null));
+      assert.equal(users.filter((u)=>u.owner).length,1);
+    } finally { await db.end(); }
+  } finally { await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`); }
 });

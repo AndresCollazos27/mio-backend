@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto';
 import { transaction } from '../db/pool.js';
 import { audit, emailSchema, fail, hash, parse, passwordSchema, settings, token, userView, z } from '../lib/core.js';
 import { enqueueMail } from './mail.js';
+import { ROLES } from '../lib/schemas.js';
 
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(200) }).strict();
 const recoverSchema = z.object({ email: emailSchema }).strict();
@@ -30,7 +31,7 @@ export async function installAuth(app) {
     req.user = userView(result.rows[0]);
     req.sessionHash = digest;
     // Las lecturas automáticas no cuentan como actividad del equipo.
-    if (req.url.split('?')[0] !== '/api/bootstrap' && !req.url.startsWith('/api/orders/') && !req.url.includes('check=1')) {
+    if (req.url.split('?')[0] !== '/api/bootstrap' && !req.url.includes('check=1')) {
       await app.pg.query("UPDATE sessions SET last_seen_at=now() WHERE token_hash=$1 AND last_seen_at < now()-interval '30 seconds'", [digest]);
     }
   });
@@ -102,7 +103,7 @@ export async function installAuth(app) {
     if (outcome.invalid) fail(401, 'El código no es válido o ya venció.', 'INVALID_CODE');
     return outcome;
   });
-  app.get('/api/auth/me', { preHandler: app.requireRoles('admin','contenido','ventas','consulta') }, (req) => req.user);
+  app.get('/api/auth/me', { preHandler: app.requireRoles(...ROLES) }, (req) => req.user);
   app.post('/api/auth/logout', async (req, reply) => {
     if (req.sessionHash) await app.pg.query('DELETE FROM sessions WHERE token_hash=$1', [req.sessionHash]);
     reply.clearCookie(app.sessionCookie, cookieOptions);

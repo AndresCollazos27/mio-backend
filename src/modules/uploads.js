@@ -5,7 +5,7 @@ import { fileTypeFromBuffer } from 'file-type';
 import { audit, fail } from '../lib/core.js';
 
 export async function uploadRoutes(app) {
-  app.post('/api/uploads', { preHandler: app.requireRoles('admin','contenido','ventas'), config: { rateLimit: { max: 30, timeWindow: '15 minutes' } } }, async (req, reply) => {
+  app.post('/api/uploads', { preHandler: app.requireRoles('admin','contenido','recepcion'), config: { rateLimit: { max: 30, timeWindow: '15 minutes' } } }, async (req, reply) => {
     const file = await req.file();
     if (!file || file.fieldname !== 'file') fail(400, 'Selecciona una imagen.', 'BAD_FILE');
     const buffer = await file.toBuffer();

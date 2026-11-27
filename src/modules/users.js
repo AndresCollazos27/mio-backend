@@ -1,11 +1,11 @@
 import { transaction } from '../db/pool.js';
 import { audit, fail, id, parse, userView, z, emailSchema } from '../lib/core.js';
-import { userSchema } from '../lib/schemas.js';
+import { ROLES, userSchema } from '../lib/schemas.js';
 import { issuePasswordToken } from './auth.js';
 
 export async function usersRoutes(app) {
   const guard = app.requireRoles('admin');
-  const inviteSchema = z.object({ name: z.string().trim().min(1).max(200), email: emailSchema, role: z.enum(['admin','contenido','ventas','consulta']) }).strict();
+  const inviteSchema = z.object({ name: z.string().trim().min(1).max(200), email: emailSchema, role: z.enum(ROLES) }).strict();
   const invite = async (req, reply) => {
     const body = parse(inviteSchema, req.body);
     const user = await transaction(app.pg, async (db) => {

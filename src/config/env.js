@@ -18,8 +18,6 @@ const envSchema = z.object({
   PUBLIC_APP_URL: publicAppUrl.default('http://localhost:5173'), ALLOWED_ORIGINS: z.string().optional(),
   TRUST_PROXY: flag(false), COOKIE_SECURE: flag(false), SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(72).default(12),
   UPLOAD_DIR: z.string().default('uploads'), UPLOAD_MAX_MB: z.coerce.number().min(1).max(20).default(5),
-  PAYMENT_MODE: z.enum(['local', 'disabled']).default('local'),
-  ORDER_RESERVATION_MINUTES: z.coerce.number().int().min(1).max(120).default(30),
   SMTP_HOST: z.string().optional(), SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025), SMTP_SECURE: flag(false),
   SMTP_USER: z.string().optional(), SMTP_PASS: z.string().optional(), MAIL_FROM: z.string().default('MIO <no-reply@mio.test>'),
   MAIL_WORKER_ENABLED: flag(true), LOG_LEVEL: z.enum(['silent','error','warn','info','debug']).default('info'),
@@ -29,8 +27,8 @@ export function loadConfig(source = process.env) {
   const result = envSchema.safeParse(Object.fromEntries(Object.entries(source).filter(([, v]) => v !== '' && v !== undefined)));
   if (!result.success) throw new Error(`Configuración inválida: ${result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
   const e = result.data;
-  if (e.NODE_ENV === 'production' && (!e.COOKIE_SECURE || e.PAYMENT_MODE === 'local' || !e.PUBLIC_APP_URL.startsWith('https://'))) {
-    throw new Error('Producción requiere HTTPS, COOKIE_SECURE=true y PAYMENT_MODE=disabled hasta conectar una pasarela real.');
+  if (e.NODE_ENV === 'production' && (!e.COOKIE_SECURE || !e.PUBLIC_APP_URL.startsWith('https://'))) {
+    throw new Error('Producción requiere HTTPS y COOKIE_SECURE=true.');
   }
   const allowedOrigins = (e.ALLOWED_ORIGINS || new URL(e.PUBLIC_APP_URL).origin).split(',').map((entry) => {
     try {

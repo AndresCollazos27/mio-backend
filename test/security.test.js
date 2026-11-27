@@ -172,7 +172,7 @@ test('enlaces de recuperación vencidos no cambian la contraseña ni aceptan reu
 });
 
 test('cambiar el rol invalida sesiones existentes antes de la siguiente operación', async () => {
-  const response = await ctx.request('POST', '/api/auth/login', { email: 'ventas@mio.test', password });
+  const response = await ctx.request('POST', '/api/auth/login', { email: 'recepcion@mio.test', password });
   assert.equal(response.statusCode, 200, response.body);
   const cookie = cookieOf(response);
   const user = response.json();

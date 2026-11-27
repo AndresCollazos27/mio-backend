@@ -7,6 +7,7 @@ import { createPool } from '../src/db/pool.js';
 import { buildApp } from '../src/app.js';
 import { hashPassword } from '../src/modules/auth.js';
 import { migrate } from '../src/db/migrate.js';
+import { ROLES } from '../src/lib/schemas.js';
 
 export const origin = 'http://localhost:5173';
 export const password = 'PruebasMio2026!';
@@ -45,7 +46,9 @@ export async function createTestContext(label = 'review') {
     appUrl.pathname = `/${databaseName}`;
     pool = createPool(appUrl.href);
     const passwordHash = await hashPassword(password);
-    for (const role of ['admin','contenido','ventas','consulta']) await ownerPool.query('INSERT INTO users(id,name,email,role,password_hash,owner) VALUES ($1,$2,$3,$4,$5,$6)', [`TEST-${role}`, `Prueba ${role}`, `${role}@mio.test`, role, passwordHash, role === 'admin']);
+    // init.sql trae los usuarios del contenido inicial sin contraseña; las pruebas usan los suyos.
+    await ownerPool.query('DELETE FROM users');
+    for (const role of ROLES) await ownerPool.query('INSERT INTO users(id,name,email,role,password_hash,owner) VALUES ($1,$2,$3,$4,$5,$6)', [`TEST-${role}`, `Prueba ${role}`, `${role}@mio.test`, role, passwordHash, role === 'admin']);
     uploadDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mio-api-tests-'));
     const config = loadConfig({ ...process.env, NODE_ENV: 'test', DATABASE_URL: appUrl.href, DATABASE_ADMIN_URL: ownerUrl.href, UPLOAD_DIR: uploadDir, MAIL_WORKER_ENABLED: 'false', SMTP_HOST: '127.0.0.1', LOG_LEVEL: 'silent' });
     app = await buildApp({ config, pool });
@@ -53,7 +56,7 @@ export async function createTestContext(label = 'review') {
     let number = 0;
     const request = (method, url, payload, cookie, headers = {}) => app.inject({ method, url, payload, remoteAddress: `127.0.0.${(++number % 200) + 1}`, headers: { origin, ...(cookie ? { cookie } : {}), ...headers } });
     const cookies = {};
-    for (const role of ['admin','contenido','ventas','consulta']) {
+    for (const role of ROLES) {
       const res = await request('POST', '/api/auth/login', { email: `${role}@mio.test`, password });
       if (res.statusCode !== 200) throw new Error(`No se pudo preparar el rol ${role}: ${res.body}`);
       cookies[role] = cookieOf(res);
