@@ -25,7 +25,7 @@
         "cta": "Conoce esta área",
         "link": "cat:microcirugia",
         "image": "svc-blefaro",
-        "imageMobile": null,
+        "imageMobile": "gal-quirofano-vertical",
         "tone": "ph4",
         "active": true
       },
@@ -181,12 +181,24 @@
           "caption": "Recepción"
         },
         {
-          "image": "sede-sala-espera",
+          "image": "sede-sala-frente",
           "caption": "Sala de espera"
         },
         {
           "image": "sede-exhibidores",
           "caption": "Zona de exhibición"
+        },
+        {
+          "image": "sede-panoramica",
+          "caption": "Vista general"
+        },
+        {
+          "image": "sede-mostrador",
+          "caption": "Mostrador de atención"
+        },
+        {
+          "image": "sede-sala-espera",
+          "caption": "Pasillo y sala"
         }
       ]
     },
@@ -542,8 +554,10 @@
           "a": "[Respuesta]"
         }
       ],
-      "photos": [],
-      "image": null,
+      "photos": [
+        "dra-brazos"
+      ],
+      "image": "dra-brazos",
       "tone": "ph3",
       "cta": "Agendar por WhatsApp",
       "waMessage": "Hola, quiero agendar: Valoración de microcirugía ocular y facial.",
@@ -574,7 +588,8 @@
         }
       ],
       "photos": [
-        "svc-blefaro"
+        "svc-blefaro",
+        "gal-quirofano"
       ],
       "image": "svc-blefaro",
       "tone": "ph4",
@@ -606,8 +621,10 @@
           "a": "[Respuesta]"
         }
       ],
-      "photos": [],
-      "image": null,
+      "photos": [
+        "gal-quirofano"
+      ],
+      "image": "gal-quirofano",
       "tone": "ph5",
       "cta": "Agendar por WhatsApp",
       "waMessage": "Hola, quiero agendar: Microcirugía de lesiones palpebrales y faciales.",
@@ -792,8 +809,10 @@
           "a": "[Respuesta]"
         }
       ],
-      "photos": [],
-      "image": null,
+      "photos": [
+        "dra-explica"
+      ],
+      "image": "dra-explica",
       "tone": "ph4",
       "cta": "Agendar por WhatsApp",
       "waMessage": "Hola, quiero agendar: Rejuvenecimiento periocular.",
@@ -856,8 +875,10 @@
           "a": "[Respuesta]"
         }
       ],
-      "photos": [],
-      "image": null,
+      "photos": [
+        "dra-sonrisa"
+      ],
+      "image": "dra-sonrisa",
       "tone": "ph2",
       "cta": "Agendar por WhatsApp",
       "waMessage": "Hola, quiero agendar: Ácido hialurónico.",
