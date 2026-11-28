@@ -1,6 +1,7 @@
 import { transaction } from '../db/pool.js';
 import { audit, fail, id, parse, saveSetting, settings, z } from '../lib/core.js';
 import { catalogSchemas, settingSchemas } from '../lib/schemas.js';
+import { forgetInAgenda } from './agenda.js';
 
 export const collections = {
   categories: { path: 'service-categories', table: 'service_categories', prefix: 'CT', roles: ['admin','contenido'] },
@@ -84,6 +85,8 @@ export async function catalogRoutes(app) {
     });
     app.delete(`${base}/:id`, { preHandler: guard }, async (req, reply) => {
       await transaction(app.pg, async (db) => {
+        // Si tiene citas, el DELETE falla (RESTRICT) y la transacción deshace también este cambio de la agenda.
+        if (key === 'services' || key === 'specialists') await forgetInAgenda(db, key, req.params.id);
         const result = await db.query(`DELETE FROM ${def.table} WHERE id=$1`, [req.params.id]);
         if (!result.rowCount) fail(404, 'No encontramos el registro.', 'NOT_FOUND');
         await audit(db, req.user, `${key}.delete`, req.params.id);

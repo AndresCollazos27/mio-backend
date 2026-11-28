@@ -10,6 +10,30 @@ export function publicAgenda(agenda) {
   return { ...agenda, closures };
 }
 
+/**
+ * Al borrar un servicio o un especialista, lo quita de la agenda (configuración, horario y cierres) y, si era el de
+ * la integración con el sitio de la Dra. Paula, apaga la integración. Sin esto, PUT /api/agenda rechazaría para
+ * siempre la referencia que el panel ya no muestra. Corre en la misma transacción que el borrado.
+ */
+export async function forgetInAgenda(db, key, itemId) {
+  const agenda = await settings(db, 'agenda', true);
+  if (agenda) {
+    const next = structuredClone(agenda);
+    if (key === 'services') delete next.services[itemId];
+    else {
+      delete next.schedules[itemId];
+      next.closures = next.closures.filter((closure) => closure.who !== itemId);
+    }
+    await saveSetting(db, 'agenda', next);
+  }
+  const integrations = await settings(db, 'integrations', true);
+  const field = key === 'services' ? 'serviceId' : 'specialistId';
+  if (integrations?.paula?.[field] === itemId) {
+    await saveSetting(db, 'integrations', { ...integrations, paula: { ...integrations.paula, active: false, [field]: null } });
+  }
+  await publish(db, ['agenda']);
+}
+
 export async function agendaRoutes(app) {
   app.get('/api/agenda', { preHandler: app.requireRoles('admin', 'recepcion', 'consulta') }, () => settings(app.pg, 'agenda'));
 

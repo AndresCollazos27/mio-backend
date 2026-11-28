@@ -91,6 +91,24 @@ test('solo admin guarda agenda y valida las referencias del catálogo', async ()
   assert.deepEqual(result.json(), agenda);
 });
 
+test('borrar un servicio o especialista sin citas lo quita de la agenda y de la integración', async () => {
+  const admin = ctx.cookies.admin;
+  await saveSetting(ctx.ownerPool, 'integrations', { paula: { active: true, serviceId: 'SV-1022', specialistId: 'SP-1' } });
+  const current = (await ctx.bootstrap()).agenda;
+  await saveSetting(ctx.ownerPool, 'agenda', { ...current, closures: [{ id: 'CL-1', date: futureDate(2), who: 'SP-3', reason: 'Vacaciones' }] });
+  assert.equal((await ctx.request('DELETE', '/api/services/SV-1022', undefined, admin)).statusCode, 204);
+  assert.equal((await ctx.request('DELETE', '/api/specialists/SP-3', undefined, admin)).statusCode, 204);
+  const after = await ctx.bootstrap();
+  assert.equal(after.agenda.services['SV-1022'], undefined);
+  assert.equal(after.agenda.schedules['SP-3'], undefined);
+  assert.deepEqual(after.agenda.closures, []);
+  assert.deepEqual(after.integrations.paula, { active: false, serviceId: null, specialistId: 'SP-1' });
+  // Sin esto, cada «Guardar» de la agenda fallaba para siempre por una referencia que el panel ya no muestra.
+  const saved = await ctx.request('PUT', '/api/agenda', after.agenda, admin);
+  assert.equal(saved.statusCode, 200, saved.body);
+  agenda = saved.json();
+});
+
 test('la reserva pública tiene un límite por IP', async () => {
   const attempt = () => ctx.app.inject({
     method: 'POST', url: '/api/public/appointments', payload: {},
