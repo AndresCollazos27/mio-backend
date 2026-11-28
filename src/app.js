@@ -13,6 +13,7 @@ import { usersRoutes } from './modules/users.js';
 import { bootstrapRoutes } from './modules/bootstrap.js';
 import { uploadRoutes } from './modules/uploads.js';
 import { patientRoutes } from './modules/patients.js';
+import { appointmentRoutes } from './modules/appointments.routes.js';
 import { createMailWorker } from './modules/mail.js';
 
 export async function buildApp({ config, pool }) {
@@ -27,7 +28,7 @@ export async function buildApp({ config, pool }) {
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof AppError) return reply.code(err.status).send({ message: err.message, code: err.code, errors: err.errors });
     if (err.code === '23505') return reply.code(409).send({ message: 'Ya existe un registro con ese correo o identificador.', code: 'CONFLICT' });
-    if (err.code === '23503') return reply.code(409).send({ message: 'El registro está relacionado con otros datos. Desactívalo o revisa sus relaciones.', code: 'RELATED_RECORD' });
+    if (err.code === '23503' || err.code === '23001') return reply.code(409).send({ message: 'El registro está relacionado con otros datos. Desactívalo o revisa sus relaciones.', code: 'RELATED_RECORD' });
     if (err.code === '23514') return reply.code(409).send({ message: 'El cambio incumple una regla de inventario o de datos.', code: 'CONSTRAINT' });
     if (err.code === 'FST_REQ_FILE_TOO_LARGE') return reply.code(413).send({ message: `La imagen supera ${config.UPLOAD_MAX_MB} MB.`, code: 'FILE_TOO_LARGE' });
     if (err.statusCode >= 400 && err.statusCode < 500) return reply.code(err.statusCode).send({ message: err.statusCode === 429 ? 'Demasiadas solicitudes. Intenta más tarde.' : 'La solicitud no es válida.', code: err.code || 'BAD_REQUEST' });
@@ -58,7 +59,7 @@ export async function buildApp({ config, pool }) {
     catch { return reply.code(503).send({ status: 'unavailable', database: 'unavailable' }); }
   });
   app.get('/api/openapi.json', async (_req, reply) => reply.type('application/json').send(await fs.readFile(new URL('../docs/openapi.json', import.meta.url), 'utf8')));
-  for (const routes of [catalogRoutes, usersRoutes, bootstrapRoutes, uploadRoutes, patientRoutes]) await app.register(routes);
+  for (const routes of [catalogRoutes, usersRoutes, bootstrapRoutes, uploadRoutes, patientRoutes, appointmentRoutes]) await app.register(routes);
   const mailWorker = createMailWorker(app);
   app.decorate('mailWorker', mailWorker);
   app.addHook('onReady', async () => { mailWorker.start(); });

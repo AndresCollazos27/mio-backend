@@ -8,10 +8,20 @@ import { buildApp } from '../src/app.js';
 import { hashPassword } from '../src/modules/auth.js';
 import { migrate } from '../src/db/migrate.js';
 import { ROLES } from '../src/lib/schemas.js';
+import { addDays, today, weekday } from '../src/lib/dates.js';
+import { colombianHolidays } from '../src/lib/holidays.js';
 
 export const origin = 'http://localhost:5173';
 export const password = 'PruebasMio2026!';
 export const cookieOf = (res, name = 'mio-sid') => res.cookies.filter((c) => c.name === name).map((c) => `${c.name}=${c.value}`).join('; ');
+
+/** Fecha (AAAA-MM-DD) del día de la semana pedido (0 domingo … 6 sábado), al menos 10 días adelante, sin festivos. */
+export function futureDate(day, weeksAhead = 0) {
+  let date = addDays(today(), 10 + 7 * weeksAhead);
+  while (weekday(date) !== day) date = addDays(date, 1);
+  while (colombianHolidays(Number(date.slice(0, 4))).includes(date)) date = addDays(date, 7);
+  return date;
+}
 
 /** BD efímera independiente por archivo de pruebas. Usa el rol real de la API. */
 export async function createTestContext(label = 'review') {

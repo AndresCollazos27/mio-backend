@@ -2,6 +2,7 @@
 import { transaction } from '../db/pool.js';
 import { audit, emailSchema, fail, id, parse, z } from '../lib/core.js';
 import { likeEscape, namesLookAlike, stripAccents } from '../lib/text.js';
+import { APPOINTMENT_SELECT, appointmentView } from './appointment-view.js';
 
 export const DOC_TYPES = ['CC', 'TI', 'CE', 'PA'];
 export const normalizeDoc = (doc) => String(doc ?? '').replace(/[.\s-]/g, '').toUpperCase();
@@ -63,7 +64,6 @@ export async function resolvePatient(db, input, { trusted = false, consentOrigin
   return { patient: patientView(await updateContact(db, found, next, consent)), needsReview: false };
 }
 
-const appointmentSummary = (r) => ({ id: r.id, code: r.code, serviceId: r.service_id, specialistId: r.specialist_id, date: r.date, start: r.start.slice(0, 5), status: r.status });
 
 export async function patientRoutes(app) {
   const read = app.requireRoles('admin', 'recepcion', 'consulta');
@@ -85,7 +85,7 @@ export async function patientRoutes(app) {
   app.get('/api/patients/:id', { preHandler: read }, async (req) => {
     const row = (await app.pg.query('SELECT * FROM patients WHERE id=$1', [req.params.id])).rows[0];
     if (!row) fail(404, 'No encontramos al paciente.', 'NOT_FOUND');
-    const appointments = (await app.pg.query('SELECT * FROM appointments WHERE patient_id=$1 ORDER BY date DESC, start DESC', [row.id])).rows.map(appointmentSummary);
+    const appointments = (await app.pg.query(`${APPOINTMENT_SELECT} WHERE a.patient_id=$1 ORDER BY a.date DESC, a.start DESC`, [row.id])).rows.map(appointmentView);
     return { patient: patientView(row), appointments };
   });
 
