@@ -99,3 +99,17 @@ test('el administrador controla la integración y la agenda deshabilita el servi
   assert.equal((await bridge('GET', 'availability')).json().available, false);
   await saveSetting(ctx.ownerPool, 'agenda', agenda);
 });
+
+test('el cupo de reservas del puente es por paciente: uno que abusa no apaga la agenda de los demás', async () => {
+  const headers = (ip) => ({ ...auth, 'idempotency-key': randomUUID(), 'x-client-ip': ip });
+  const abuse = [];
+  for (let i = 0; i < 60; i++) {
+    abuse.push((await bridge('POST', 'bookings', { headers: headers('198.51.100.7'), payload: { ...booking(), consent: false } })).statusCode);
+  }
+  assert.ok(abuse.includes(429), 'el mismo paciente sí tiene límite');
+  const other = await bridge('POST', 'bookings', {
+    headers: headers('203.0.113.9'),
+    payload: booking({ date: futureDate(3), start: '11:30', patient: { firstName: 'Otra', lastName: 'Paciente', docType: 'CC', doc: '730099', phone: '3000000099' } }),
+  });
+  assert.equal(other.statusCode, 201, other.body);
+});

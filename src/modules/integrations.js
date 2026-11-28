@@ -25,6 +25,36 @@ export function authorizeIntegration(req) {
   return true;
 }
 
+/**
+ * Cupo del puente por paciente: el backend de la Dra. Paula reenvía la IP de quien reserva (X-Client-IP) y solo se
+ * usa si la clave es válida. Así un abuso desde una IP no agota el cupo de todos y apaga la agenda en línea.
+ */
+export function bridgeClient(req) {
+  try {
+    if (authorizeIntegration(req)) {
+      const ip = String(req.headers['x-client-ip'] ?? '');
+      return `paula:${/^[0-9a-f.:]{2,45}$/i.test(ip) ? ip.toLowerCase() : 'sin-ip'}`;
+    }
+  } catch {
+    /* clave inválida o conexión no local: la rechaza el hook de autorización */
+  }
+  return `paula-anon:${req.raw.socket.remoteAddress}`;
+}
+
+/** Contador de ventana fija (en memoria, un solo proceso): true mientras no se pase de `max` en `ms`. */
+function windowCounter(max, ms) {
+  let start = Date.now();
+  let count = 0;
+  return () => {
+    if (Date.now() - start >= ms) {
+      start = Date.now();
+      count = 0;
+    }
+    count += 1;
+    return count <= max;
+  };
+}
+
 export async function integrationView(db, value) {
   const integrations = value ?? await settings(db, 'integrations');
   const { rows: [last] } = await db.query("SELECT code, date, start, status, created_at FROM appointments WHERE source='sitio-paula' ORDER BY created_at DESC, id DESC LIMIT 1");
@@ -53,7 +83,10 @@ async function paulaSettings(db, lock = false) {
 
 export async function integrationRoutes(app) {
   const admin = app.requireRoles('admin');
-  const integrationLimit = { keyGenerator: () => 'paula-site' };
+  const integrationLimit = { keyGenerator: bridgeClient };
+  // Techo global de reservas del puente (por si se filtra la clave), muy por encima del uso normal. No es un segundo
+  // limitador de @fastify/rate-limit: el plugin corre uno solo por petición y anularía el cupo por paciente.
+  const bookingCeiling = windowCounter(600, 3_600_000);
 
   app.get(paulaRoutes[0], { config: { rateLimit: { ...integrationLimit, max: 600, timeWindow: '1 minute' } } }, async (req) => {
     const { from = today(), days } = parse(availabilityQuery, req.query);
@@ -86,7 +119,8 @@ export async function integrationRoutes(app) {
     return result;
   });
 
-  app.post(paulaRoutes[1], { config: { rateLimit: { ...integrationLimit, max: 60, timeWindow: '1 hour' } } }, async (req, reply) => {
+  app.post(paulaRoutes[1], { config: { rateLimit: { ...integrationLimit, max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
+    if (!bookingCeiling()) fail(429, 'Demasiadas solicitudes. Intenta más tarde.', 'RATE_LIMITED');
     const integrationRef = parse(z.uuid(), req.headers['idempotency-key']).toLowerCase();
     const booking = parse(paulaBookingInput, req.body);
     const result = await transaction(app.pg, async (db) => {

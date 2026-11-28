@@ -56,7 +56,7 @@ test/api.test.js           Pruebas de integración con PostgreSQL real
 
 Roles: `admin`, `recepcion`, `contenido` y `consulta`, igual que la matriz `PERMISSIONS` del frontend.
 
-Las escrituras del sitio y del panel requieren `Origin` incluido en `ALLOWED_ORIGINS`. Vite redirige `/api` y `/uploads` a la API para mantener el mismo origen en el navegador. En producción Nginx conserva ese origen. El backend de Paula llama a las dos rutas privadas por loopback con `Authorization: Bearer` y la clave compartida.
+Las escrituras del sitio y del panel requieren `Origin` incluido en `ALLOWED_ORIGINS`. Vite redirige `/api` y `/uploads` a la API para mantener el mismo origen en el navegador. En producción Nginx conserva ese origen. El backend de Paula llama a las dos rutas privadas por loopback con `Authorization: Bearer` y la clave compartida, y en cada reserva envía la IP del paciente (`X-Client-IP`): el cupo es de 20 reservas por hora por paciente y 600 por hora en total, así un abuso desde una IP no apaga la agenda en línea de los demás.
 
 En local se permiten explícitamente `http://localhost:5173` y `http://127.0.0.1:5173`, además de ambas direcciones en el puerto 4173 para preview. Si cambias `ALLOWED_ORIGINS` en `.env`, reinicia la API. En producción define el origen HTTPS de MÍO.
 

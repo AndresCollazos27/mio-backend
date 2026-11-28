@@ -9046,7 +9046,7 @@
     "/integrations/paula/bookings": {
       "post": {
         "summary": "Crear cita desde el sitio de Paula",
-        "description": "Solo vía local. El servicio y el especialista se toman de la configuración de MÍO. Devuelve la misma cita al repetir la clave de idempotencia.",
+        "description": "Solo vía local. El servicio y el especialista se toman de la configuración de MÍO. Devuelve la misma cita al repetir la clave de idempotencia. Límite de 20 reservas por hora por paciente (X-Client-IP, que envía el backend de Paula) y 600 por hora en total.",
         "security": [
           {
             "paulaSite": []
@@ -9061,6 +9061,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "X-Client-IP",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "IP de quien reserva en el sitio de Paula; define su cupo."
           }
         ],
         "requestBody": {
