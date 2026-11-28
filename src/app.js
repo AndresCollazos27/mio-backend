@@ -12,6 +12,7 @@ import { catalogRoutes } from './modules/catalog.js';
 import { usersRoutes } from './modules/users.js';
 import { bootstrapRoutes } from './modules/bootstrap.js';
 import { uploadRoutes } from './modules/uploads.js';
+import { patientRoutes } from './modules/patients.js';
 import { createMailWorker } from './modules/mail.js';
 
 export async function buildApp({ config, pool }) {
@@ -57,7 +58,7 @@ export async function buildApp({ config, pool }) {
     catch { return reply.code(503).send({ status: 'unavailable', database: 'unavailable' }); }
   });
   app.get('/api/openapi.json', async (_req, reply) => reply.type('application/json').send(await fs.readFile(new URL('../docs/openapi.json', import.meta.url), 'utf8')));
-  for (const routes of [catalogRoutes, usersRoutes, bootstrapRoutes, uploadRoutes]) await app.register(routes);
+  for (const routes of [catalogRoutes, usersRoutes, bootstrapRoutes, uploadRoutes, patientRoutes]) await app.register(routes);
   const mailWorker = createMailWorker(app);
   app.decorate('mailWorker', mailWorker);
   app.addHook('onReady', async () => { mailWorker.start(); });
