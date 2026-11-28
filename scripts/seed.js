@@ -18,7 +18,7 @@ export async function seed(pool) {
         await db.query(`UPDATE ${collections[key].table} SET position=$2 WHERE id=$1`, [item.id, i]);
       }
     }
-    for (const key of ['content','contact','seo','store']) await saveSetting(db, key, parse(settingSchemas[key], seedData[key]));
+    for (const key of ['content','contact','seo','store','agenda','notifications','integrations']) await saveSetting(db, key, parse(settingSchemas[key], seedData[key]));
     for (const user of seedData.users) {
       const u = parse(seedUserSchema, user);
       await db.query('INSERT INTO users(id,name,email,role,active,owner) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING', [u.id, u.name, u.email, u.role, u.active, u.owner]);

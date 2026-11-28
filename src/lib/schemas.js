@@ -34,6 +34,13 @@ export const catalogSchemas = {
   }).strict(),
 };
 
+/** Tipos de aviso al paciente; coinciden con las plantillas del panel. */
+export const NOTICE_KINDS = ['reserva','confirmada','recordatorio','reprogramada','cancelada'];
+export const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Usa la hora en formato HH:MM.');
+export const isoDate = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Usa la fecha en formato AAAA-MM-DD.');
+const range = z.object({ from: hhmm, to: hhmm }).strict().refine((r) => r.from < r.to, 'El bloque debe terminar después de empezar.');
+const waTemplate = z.string().max(512).regex(/^[a-z0-9_]*$/, 'Usa el nombre de la plantilla de Meta (minúsculas, números y guion bajo).');
+
 const head = z.object({ eyebrow: short, t1: short, t2: short, text: text }).strict();
 const item = z.object({ title: short, text }).strict();
 const legal = z.object({ title: short, body: text, updatedAt: short }).strict();
@@ -72,6 +79,26 @@ export const settingSchemas = {
     legal: z.object({ terminos: legal, datos: legal }).strict(),
   }).strict(),
   security: z.object({ twoFactor: z.boolean(), idleMinutes: z.union([z.literal(15),z.literal(30),z.literal(60),z.literal(120)]) }).strict(),
+  agenda: z.object({
+    settings: z.object({ minAdvanceHours: z.number().int().min(0).max(72), maxDaysAhead: z.number().int().min(7).max(180), fewSlots: z.number().int().min(1).max(10), closeOnHolidays: z.boolean() }).strict(),
+    services: z.record(identifier, z.object({ minutes: z.number().int().min(5).max(480), buffer: z.number().int().min(0).max(120), cap: z.number().int().min(1).max(99), online: z.boolean() }).strict()),
+    // Clave: id del especialista o «sede». Siete días, de domingo (0) a sábado (6).
+    schedules: z.record(identifier, z.array(z.object({ open: z.boolean(), blocks: z.array(range).max(10) }).strict()).length(7)),
+    closures: z.array(z.object({ id: identifier, date: isoDate, who: identifier, reason: short, from: hhmm.optional(), to: hhmm.optional() }).strict()
+      .refine((c) => (c.from === undefined) === (c.to === undefined) && (c.from === undefined || c.from < c.to), 'El bloqueo por horas necesita inicio y fin.')).max(500),
+  }).strict(),
+  notifications: z.object({
+    reminderHours: z.union([z.literal(24), z.literal(48), z.literal(72)]),
+    channels: z.object({ whatsapp: z.boolean(), email: z.boolean() }).strict(),
+    team: z.object({ email: z.union([emailSchema, z.literal('')]), whatsapp: short, onNew: z.boolean(), onChange: z.boolean(), onCancel: z.boolean(), dailySummary: z.boolean() }).strict(),
+    templates: z.object(Object.fromEntries(NOTICE_KINDS.map((k) => [k, text]))).strict(),
+    subjects: z.object(Object.fromEntries(NOTICE_KINDS.map((k) => [k, short]))).strict(),
+    // Nombre de la plantilla aprobada en Meta por tipo de aviso; vacío = WhatsApp no configurado para ese aviso.
+    whatsapp: z.object(Object.fromEntries([...NOTICE_KINDS, 'equipoNueva', 'equipoCambio', 'equipoCancelada'].map((k) => [k, waTemplate]))).strict(),
+  }).strict(),
+  integrations: z.object({
+    paula: z.object({ active: z.boolean(), serviceId: identifier.nullable(), specialistId: identifier.nullable() }).strict(),
+  }).strict(),
 };
 
 export const userSchema = z.object({

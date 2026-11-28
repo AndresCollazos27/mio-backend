@@ -16,7 +16,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO mi
 -- @section schema
 CREATE TABLE schema_migrations (version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE settings (
-  key text PRIMARY KEY CHECK (key IN ('content','contact','seo','store','security')),
+  key text PRIMARY KEY CHECK (key IN ('content','contact','seo','store','security','agenda','notifications','integrations')),
   data jsonb NOT NULL CHECK (jsonb_typeof(data) = 'object'),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -115,7 +115,93 @@ CREATE TABLE audit_log (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id text,
   action text NOT NULL, resource text, created_at timestamptz NOT NULL DEFAULT now()
 );
-INSERT INTO schema_migrations(version) VALUES ('000_initial'),('001_review_hardening'),('002_catalogo_sede');
+-- Reservas (migración 003). Una persona por documento. Los contactos anteriores quedan en previous_contacts.
+CREATE TABLE patients (
+  id text PRIMARY KEY,
+  first_name text NOT NULL,
+  last_name text NOT NULL DEFAULT '',
+  doc_type text NOT NULL CHECK (doc_type IN ('CC','TI','CE','PA')),
+  doc text NOT NULL,
+  phone text NOT NULL DEFAULT '',
+  email text NOT NULL DEFAULT '',
+  notes text NOT NULL DEFAULT '',
+  previous_contacts jsonb NOT NULL DEFAULT '[]',
+  consent_at timestamptz,
+  consent_origin text CHECK (consent_origin IN ('web','sitio-paula','panel')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (doc_type, doc)
+);
+CREATE INDEX patients_phone_idx ON patients (phone);
+
+-- specialist_id nulo = agenda de la sede («por asignar»). El contacto escrito en la reserva recibe los avisos.
+CREATE TABLE appointments (
+  id text PRIMARY KEY,
+  code text NOT NULL UNIQUE,
+  patient_id text NOT NULL REFERENCES patients(id) ON DELETE RESTRICT,
+  service_id text NOT NULL REFERENCES services(id) ON DELETE RESTRICT,
+  specialist_id text REFERENCES specialists(id) ON DELETE RESTRICT,
+  date date NOT NULL,
+  start time NOT NULL,
+  minutes integer NOT NULL CHECK (minutes BETWEEN 5 AND 480),
+  status text NOT NULL CHECK (status IN ('pendiente','confirmada','reprogramada','atendida','no-asistio','cancelada')),
+  channel text NOT NULL CHECK (channel IN ('whatsapp','email')),
+  source text NOT NULL CHECK (source IN ('web','admin','telefono','whatsapp','sitio-paula')),
+  first_time boolean NOT NULL DEFAULT false,
+  reason text NOT NULL DEFAULT '',
+  notes text NOT NULL DEFAULT '',
+  cancel_reason text NOT NULL DEFAULT '',
+  contact_first_name text NOT NULL DEFAULT '',
+  contact_last_name text NOT NULL DEFAULT '',
+  contact_phone text NOT NULL DEFAULT '',
+  contact_email text NOT NULL DEFAULT '',
+  needs_review boolean NOT NULL DEFAULT false,
+  history jsonb NOT NULL DEFAULT '[]',
+  integration_ref text UNIQUE,
+  created_by text REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX appointments_date_idx ON appointments (date);
+CREATE INDEX appointments_specialist_date_idx ON appointments (specialist_id, date);
+CREATE INDEX appointments_status_date_idx ON appointments (status, date);
+CREATE INDEX appointments_patient_idx ON appointments (patient_id);
+
+-- Cola e historial de avisos de citas (los correos de acceso siguen en message_outbox).
+CREATE TABLE notices (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  appointment_id text NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+  audience text NOT NULL CHECK (audience IN ('paciente','equipo')),
+  kind text NOT NULL CHECK (kind IN ('reserva','confirmada','recordatorio','reprogramada','cancelada','nueva','cambio')),
+  channel text CHECK (channel IN ('email','whatsapp')),
+  recipient text NOT NULL DEFAULT '',
+  body text NOT NULL DEFAULT '',
+  status text NOT NULL DEFAULT 'pendiente' CHECK (status IN ('pendiente','enviando','enviado','simulado','fallido','omitido')),
+  send_after timestamptz NOT NULL DEFAULT now(),
+  attempts integer NOT NULL DEFAULT 0,
+  last_error text,
+  provider_ref text,
+  sent_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX notices_due_idx ON notices (send_after) WHERE status = 'pendiente';
+CREATE INDEX notices_appointment_idx ON notices (appointment_id);
+CREATE UNIQUE INDEX notices_one_reminder ON notices (appointment_id) WHERE kind = 'recordatorio' AND status = 'pendiente';
+
+-- Campana del panel. «read» es compartido por todo el equipo.
+CREATE TABLE staff_alerts (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  type text NOT NULL CHECK (type IN ('nueva','reprogramada','cancelada','recordatorio','sistema')),
+  title text NOT NULL,
+  body text NOT NULL DEFAULT '',
+  appointment_id text REFERENCES appointments(id) ON DELETE SET NULL,
+  read boolean NOT NULL DEFAULT false,
+  dedupe_key text UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX staff_alerts_created_idx ON staff_alerts (created_at DESC);
+INSERT INTO schema_migrations(version) VALUES ('000_initial'),('001_review_hardening'),('002_catalogo_sede'),('003_reservas');
 REVOKE UPDATE,DELETE,TRUNCATE ON audit_log FROM mio_app;
 REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON schema_migrations FROM mio_app;
 -- @section seed
@@ -126,6 +212,9 @@ INSERT INTO settings(key,data) VALUES ('content','{"slides":[{"id":"S-1","eyebro
 INSERT INTO settings(key,data) VALUES ('contact','{"sede":"Sede Popayán","address":"Calle 19N # 6A-49","photo":"sede-fachada-vertical","city":"Popayán","directions":"","mapUrl":"","hours":[{"day":"Lunes","open":true,"from":"08:00","to":"18:00"},{"day":"Martes","open":true,"from":"08:00","to":"18:00"},{"day":"Miércoles","open":true,"from":"08:00","to":"18:00"},{"day":"Jueves","open":true,"from":"08:00","to":"18:00"},{"day":"Viernes","open":true,"from":"08:00","to":"18:00"},{"day":"Sábado","open":true,"from":"08:00","to":"13:00"},{"day":"Domingo","open":false,"from":"08:00","to":"12:00"}],"hoursNote":"[Confirmar días y franjas horarias]","phone":"","email":"mio.klinic@gmail.com","whatsapp":{"cc":"+57","number":"","message":"Hola, quiero agendar mi valoración en MÍO.","ring":"Escríbenos por WhatsApp · Agenda tu valoración","floating":true},"socials":[{"id":"instagram","name":"Instagram","url":"https://instagram.com/mio","active":true},{"id":"facebook","name":"Facebook","url":"","active":true},{"id":"tiktok","name":"TikTok","url":"","active":true},{"id":"youtube","name":"YouTube","url":"","active":false}]}');
 INSERT INTO settings(key,data) VALUES ('seo','{"identity":{"name":"MÍO","descriptor":"Medicina, Imagen, Optimización","lema":"Tu bienestar, tu esencia, tu mejor versión."},"pages":{"inicio":{"label":"Inicio","hint":"mio.com","slug":"","locked":true,"title":"MÍO · Medicina, Imagen y Optimización en Popayán","desc":"Microcirugía ocular y facial, microinjerto capilar, de cejas y pestañas, estética facial y bienestar integral en Popayán. Agenda tu valoración.","index":true,"image":"sede-fachada"},"tienda":{"label":"Tienda","hint":"Catálogo de productos","slug":"tienda","locked":false,"title":"Tienda MÍO · Cuidado visual y facial en Popayán","desc":"Lágrimas artificiales, protector solar, gafas y más. Conoce los productos y cómpralos en nuestra sede de Popayán.","index":true,"image":null},"servicio":{"label":"Cada servicio","hint":"Plantilla para los servicios","slug":"servicios/{nombre}","locked":true,"title":"{Servicio} en MÍO · Desde {precio}","desc":"{Resumen corto del servicio}. Agenda tu valoración por WhatsApp.","index":true,"image":null},"producto":{"label":"Cada producto","hint":"Plantilla para los productos","slug":"tienda/{nombre}","locked":true,"title":"{Producto} · Tienda MÍO","desc":"{Descripción del producto}. Disponible para compra en la sede de MÍO en Popayán.","index":true,"image":null},"legal":{"label":"Textos legales","hint":"Términos y datos personales","slug":"legal","locked":false,"title":"Términos y tratamiento de datos · MÍO","desc":"Términos y condiciones y política de tratamiento de datos personales de MÍO.","index":true,"image":null}},"analytics":{"ga":"","pixel":"","gsc":""}}');
 INSERT INTO settings(key,data) VALUES ('store','{"inStore":{"note":"Por ahora los productos se compran solo de forma presencial en la sede. Escríbenos por WhatsApp para confirmar la disponibilidad antes de tu visita.","waMessage":"Hola, quiero saber si tienen disponible «{producto}» en la sede de MÍO."},"legal":{"terminos":{"title":"Términos y condiciones","body":"[Pega aquí los términos y condiciones aportados por MÍO.]","updatedAt":"2026-11-08T15:00:00.000Z"},"datos":{"title":"Tratamiento de datos personales","body":"[Pega aquí la política de tratamiento de datos personales aportada por MÍO (Ley 1581 de 2012).]","updatedAt":"2026-11-08T15:00:00.000Z"}}}');
+INSERT INTO settings(key,data) VALUES ('agenda','{"settings":{"minAdvanceHours":2,"maxDaysAhead":60,"fewSlots":3,"closeOnHolidays":true},"services":{"SV-1001":{"minutes":45,"buffer":5,"cap":8,"online":true},"SV-1002":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1003":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1004":{"minutes":40,"buffer":5,"cap":8,"online":true},"SV-1005":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1006":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1007":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1008":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1009":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1010":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1011":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1012":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1013":{"minutes":30,"buffer":5,"cap":8,"online":true},"SV-1014":{"minutes":30,"buffer":5,"cap":8,"online":true},"SV-1015":{"minutes":30,"buffer":5,"cap":8,"online":true},"SV-1016":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1017":{"minutes":40,"buffer":5,"cap":8,"online":true},"SV-1018":{"minutes":50,"buffer":5,"cap":8,"online":true},"SV-1019":{"minutes":40,"buffer":5,"cap":8,"online":true},"SV-1020":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1021":{"minutes":60,"buffer":5,"cap":2,"online":false},"SV-1022":{"minutes":60,"buffer":5,"cap":2,"online":false}},"schedules":{"SP-1":[{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"}]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":false,"blocks":[]}],"SP-2":[{"open":false,"blocks":[]},{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"13:00"}]}],"SP-4":[{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"14:00","to":"18:00"}]},{"open":false,"blocks":[]}],"SP-3":[{"open":false,"blocks":[]},{"open":false,"blocks":[]},{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"}]},{"open":false,"blocks":[]}],"sede":[{"open":false,"blocks":[]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"08:00","to":"12:00"},{"from":"14:00","to":"18:00"}]},{"open":true,"blocks":[{"from":"08:00","to":"13:00"}]}]},"closures":[]}');
+INSERT INTO settings(key,data) VALUES ('notifications','{"reminderHours":24,"channels":{"whatsapp":true,"email":true},"team":{"email":"administracion@consultoriomio.com","whatsapp":"","onNew":true,"onChange":true,"onCancel":true,"dailySummary":false},"templates":{"reserva":"Hola {paciente}, recibimos tu reserva en MÍO: {servicio} con {especialista}, el {fecha} a las {hora}. Código {codigo}. Te confirmaremos pronto.","confirmada":"Hola {paciente}, tu cita de {servicio} del {fecha} a las {hora} está confirmada. Te esperamos en {sede}.","recordatorio":"Hola {paciente}, te recordamos tu cita de {servicio} mañana {fecha} a las {hora} en {sede}. Llega 10 minutos antes con tu documento.","reprogramada":"Hola {paciente}, tu cita de {servicio} cambió al {fecha} a las {hora}. Si no te queda bien, escríbenos.","cancelada":"Hola {paciente}, tu cita de {servicio} del {fecha} a las {hora} fue cancelada. Escríbenos si quieres agendar de nuevo."},"subjects":{"reserva":"Recibimos tu reserva en MÍO","confirmada":"Tu cita en MÍO está confirmada","recordatorio":"Recordatorio de tu cita en MÍO","reprogramada":"Tu cita en MÍO cambió de horario","cancelada":"Tu cita en MÍO fue cancelada"},"whatsapp":{"reserva":"","confirmada":"","recordatorio":"","reprogramada":"","cancelada":"","equipoNueva":"","equipoCambio":"","equipoCancelada":""}}');
+INSERT INTO settings(key,data) VALUES ('integrations','{"paula":{"active":true,"serviceId":"SV-1013","specialistId":"SP-1"}}');
 INSERT INTO service_categories(id,name,active,position,data) VALUES ('microcirugia','Microcirugía ocular y facial',true,0,'{"tone":"ph4","short":"Microcirugía","sub":"Intervenciones de alta precisión anatómica enfocadas en devolver frescura, descanso y armonía a la mirada y al rostro, preservando siempre tu expresión natural.","style":"normal","image":"svc-blefaro"}');
 INSERT INTO service_categories(id,name,active,position,data) VALUES ('microinjerto','Microinjerto capilar, de cejas y pestañas',true,1,'{"tone":"ph6","short":"Microinjerto","sub":"Restauración y densidad diseñadas pelo a pelo según tu fisonomía, respetando la dirección, el ángulo y la naturalidad de cada marco facial.","style":"italic","image":null}');
 INSERT INTO service_categories(id,name,active,position,data) VALUES ('estetica','Estética y optimización periocular y facial',true,2,'{"tone":"ph5","short":"Estética","sub":"Tratamientos médicos pensados para mejorar la calidad de los tejidos, prevenir el desgaste y mantener una piel vital, equilibrada y cuidada sin excesos.","style":"normal","image":"svc-toxina"}');

@@ -10,7 +10,7 @@ seed.security = { twoFactor: false, idleMinutes: 30 };
 const quote = (v) => v === null ? 'NULL' : typeof v === 'boolean' || typeof v === 'number' ? String(v) : `'${String(v).replaceAll("'", "''")}'`;
 const lines = ['-- Generado por npm run db:init:generate a partir de data/initial.json.', '-- Los usuarios quedan sin contraseña: la primera se asigna con npm run user:create o con «¿Olvidaste tu contraseña?».'];
 const insert = (table, row) => lines.push(`INSERT INTO ${table}(${Object.keys(row).join(',')}) VALUES (${Object.values(row).map(quote).join(',')});`);
-for (const key of ['security','content','contact','seo','store']) insert('settings', { key, data: JSON.stringify(parse(settingSchemas[key], seed[key])) });
+for (const key of ['security','content','contact','seo','store','agenda','notifications','integrations']) insert('settings', { key, data: JSON.stringify(parse(settingSchemas[key], seed[key])) });
 for (const [key, def] of Object.entries(collections)) {
   for (let position=0;position<seed[key].length;position++) {
     const item = parse(catalogSchemas[key], seed[key][position]);

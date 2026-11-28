@@ -1505,5 +1505,490 @@
       "active": true,
       "owner": false
     }
-  ]
+  ],
+  "agenda": {
+    "settings": {
+      "minAdvanceHours": 2,
+      "maxDaysAhead": 60,
+      "fewSlots": 3,
+      "closeOnHolidays": true
+    },
+    "services": {
+      "SV-1001": {
+        "minutes": 45,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1002": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1003": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1004": {
+        "minutes": 40,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1005": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1006": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1007": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1008": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1009": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1010": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1011": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1012": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1013": {
+        "minutes": 30,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1014": {
+        "minutes": 30,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1015": {
+        "minutes": 30,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1016": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1017": {
+        "minutes": 40,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1018": {
+        "minutes": 50,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1019": {
+        "minutes": 40,
+        "buffer": 5,
+        "cap": 8,
+        "online": true
+      },
+      "SV-1020": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1021": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      },
+      "SV-1022": {
+        "minutes": 60,
+        "buffer": 5,
+        "cap": 2,
+        "online": false
+      }
+    },
+    "schedules": {
+      "SP-1": [
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": false,
+          "blocks": []
+        }
+      ],
+      "SP-2": [
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "13:00"
+            }
+          ]
+        }
+      ],
+      "SP-4": [
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": false,
+          "blocks": []
+        }
+      ],
+      "SP-3": [
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            }
+          ]
+        },
+        {
+          "open": false,
+          "blocks": []
+        }
+      ],
+      "sede": [
+        {
+          "open": false,
+          "blocks": []
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "12:00"
+            },
+            {
+              "from": "14:00",
+              "to": "18:00"
+            }
+          ]
+        },
+        {
+          "open": true,
+          "blocks": [
+            {
+              "from": "08:00",
+              "to": "13:00"
+            }
+          ]
+        }
+      ]
+    },
+    "closures": []
+  },
+  "notifications": {
+    "reminderHours": 24,
+    "channels": {
+      "whatsapp": true,
+      "email": true
+    },
+    "team": {
+      "email": "administracion@consultoriomio.com",
+      "whatsapp": "",
+      "onNew": true,
+      "onChange": true,
+      "onCancel": true,
+      "dailySummary": false
+    },
+    "templates": {
+      "reserva": "Hola {paciente}, recibimos tu reserva en MÍO: {servicio} con {especialista}, el {fecha} a las {hora}. Código {codigo}. Te confirmaremos pronto.",
+      "confirmada": "Hola {paciente}, tu cita de {servicio} del {fecha} a las {hora} está confirmada. Te esperamos en {sede}.",
+      "recordatorio": "Hola {paciente}, te recordamos tu cita de {servicio} mañana {fecha} a las {hora} en {sede}. Llega 10 minutos antes con tu documento.",
+      "reprogramada": "Hola {paciente}, tu cita de {servicio} cambió al {fecha} a las {hora}. Si no te queda bien, escríbenos.",
+      "cancelada": "Hola {paciente}, tu cita de {servicio} del {fecha} a las {hora} fue cancelada. Escríbenos si quieres agendar de nuevo."
+    },
+    "subjects": {
+      "reserva": "Recibimos tu reserva en MÍO",
+      "confirmada": "Tu cita en MÍO está confirmada",
+      "recordatorio": "Recordatorio de tu cita en MÍO",
+      "reprogramada": "Tu cita en MÍO cambió de horario",
+      "cancelada": "Tu cita en MÍO fue cancelada"
+    },
+    "whatsapp": {
+      "reserva": "",
+      "confirmada": "",
+      "recordatorio": "",
+      "reprogramada": "",
+      "cancelada": "",
+      "equipoNueva": "",
+      "equipoCambio": "",
+      "equipoCancelada": ""
+    }
+  },
+  "integrations": {
+    "paula": {
+      "active": true,
+      "serviceId": "SV-1013",
+      "specialistId": "SP-1"
+    }
+  }
 }
