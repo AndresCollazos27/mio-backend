@@ -14,9 +14,16 @@ import { bootstrapRoutes } from './modules/bootstrap.js';
 import { uploadRoutes } from './modules/uploads.js';
 import { patientRoutes } from './modules/patients.js';
 import { appointmentRoutes } from './modules/appointments.routes.js';
+import { agendaRoutes } from './modules/agenda.js';
+import { createEventBus, eventRoutes, publish } from './modules/events.js';
+import { authorizeIntegration, integrationRoutes } from './modules/integrations.js';
 import { createMailWorker } from './modules/mail.js';
+import { alertRoutes } from './modules/alerts.js';
+import { notificationRoutes } from './modules/notices.js';
+import { createMessaging } from './modules/messaging.js';
+import { createNoticeWorker, noticeTestRoutes } from './modules/notices-worker.js';
 
-export async function buildApp({ config, pool }) {
+export async function buildApp({ config, pool, messaging }) {
   const app = Fastify({
     logger: config.isTest ? false : { level: config.LOG_LEVEL, redact: ['req.headers.cookie','req.headers.authorization','res.headers.set-cookie'] },
     trustProxy: config.TRUST_PROXY, bodyLimit: 512 * 1024, forceCloseConnections: true,
@@ -25,6 +32,7 @@ export async function buildApp({ config, pool }) {
   });
   app.decorate('config', config);
   app.decorate('pg', pool);
+  app.decorate('messaging', messaging ?? createMessaging(config, app.log));
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof AppError) return reply.code(err.status).send({ message: err.message, code: err.code, errors: err.errors });
     if (err.code === '23505') return reply.code(409).send({ message: 'Ya existe un registro con ese correo o identificador.', code: 'CONFLICT' });
@@ -40,6 +48,7 @@ export async function buildApp({ config, pool }) {
   await app.register(rateLimit, { max: config.isTest ? 100000 : 300, timeWindow: '1 minute' });
   await app.register(cookie);
   app.addHook('onRequest', async (req) => {
+    if (authorizeIntegration(req)) return;
     if (['GET','HEAD','OPTIONS'].includes(req.method)) return;
     let origin = req.headers.origin;
     if (!origin && req.headers.referer) { try { origin = new URL(req.headers.referer).origin; } catch { /* origen inválido */ } }
@@ -59,10 +68,20 @@ export async function buildApp({ config, pool }) {
     catch { return reply.code(503).send({ status: 'unavailable', database: 'unavailable' }); }
   });
   app.get('/api/openapi.json', async (_req, reply) => reply.type('application/json').send(await fs.readFile(new URL('../docs/openapi.json', import.meta.url), 'utf8')));
-  for (const routes of [catalogRoutes, usersRoutes, bootstrapRoutes, uploadRoutes, patientRoutes, appointmentRoutes]) await app.register(routes);
+  const eventBus = config.EVENTS_ENABLED ? createEventBus({ connectionString: config.DATABASE_URL, log: app.log }) : null;
+  app.decorate('eventBus', eventBus);
+  for (const routes of [catalogRoutes, usersRoutes, bootstrapRoutes, uploadRoutes, patientRoutes, appointmentRoutes,
+    agendaRoutes, integrationRoutes, eventRoutes, alertRoutes, notificationRoutes, noticeTestRoutes]) await app.register(routes);
   const mailWorker = createMailWorker(app);
+  const noticeWorker = createNoticeWorker(app, { publish });
   app.decorate('mailWorker', mailWorker);
-  app.addHook('onReady', async () => { mailWorker.start(); });
-  app.addHook('onClose', async () => { await mailWorker.stop(); });
+  app.decorate('noticeWorker', noticeWorker);
+  eventBus?.subscribe(({ resources }) => { if (resources.includes('notices')) noticeWorker.poke(); });
+  app.addHook('onReady', async () => {
+    await eventBus?.start();
+    mailWorker.start();
+    noticeWorker.start();
+  });
+  app.addHook('onClose', async () => { await Promise.all([mailWorker.stop(), noticeWorker.stop(), eventBus?.stop()]); });
   return app;
 }

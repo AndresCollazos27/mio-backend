@@ -83,7 +83,7 @@ export function slotsFor({ agenda, appointments = [], serviceId, who, date, excl
   const blocked = blockedRanges(agenda, who, date);
   const used = appointments.filter((a) => counts(a, excludeId) && a.date === date && a.serviceId === serviceId && (a.specialistId || SEDE) === who && isActive(a)).length;
   const full = used >= cfg.cap;
-  const earliest = date === t0 ? nowMin() + (agenda?.settings?.minAdvanceHours ?? 2) * 60 : date < t0 ? Infinity : -1;
+  const earliest = nowMin() + (agenda?.settings?.minAdvanceHours ?? 2) * 60 - daysBetween(t0, date) * 1440;
   const step = cfg.minutes + cfg.buffer;
   const out = [];
   (day.blocks || []).forEach((b) => {

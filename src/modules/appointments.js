@@ -1,12 +1,14 @@
 // Citas: crear, editar, cambiar de estado y reprogramar sin doble reserva.
 // Concurrencia: bloqueo transaccional por especialista y día (la sede cuenta como un especialista más).
-import { audit, fail, id, parse, settings, z } from '../lib/core.js';
+import { audit, fail, id, parse, z } from '../lib/core.js';
 import { hhmm, isoDate } from '../lib/schemas.js';
 import { pickProvider, providersFor, SEDE, serviceConfig, slotsAny, slotsFor } from '../lib/availability.js';
 import { hour, shortDay } from '../lib/dates.js';
 import { listCollection } from './catalog.js';
 import { patientInput, resolvePatient } from './patients.js';
 import { APPOINTMENT_SELECT, appointmentView, stamp } from './appointment-view.js';
+import { publish } from './events.js';
+import { queueAppointmentNotices } from './notices.js';
 
 export const SLOT_TAKEN = 'Ese horario acaba de ocuparse. Elige otro, por favor.';
 const CANCELLED = 'La cita está cancelada. Agenda una nueva si el paciente la necesita.';
@@ -56,9 +58,10 @@ async function dayAppointments(db, date) {
 }
 
 async function loadContext(db, serviceId) {
-  const service = (await db.query('SELECT id, name, active FROM services WHERE id=$1', [serviceId])).rows[0];
+  const service = (await db.query('SELECT s.id, s.name, s.active AND c.active AS active FROM services s JOIN service_categories c ON c.id=s.category_id WHERE s.id=$1', [serviceId])).rows[0];
   if (!service) fail(400, 'El servicio no existe.', 'VALIDATION');
-  return { agenda: await settings(db, 'agenda'), service, specialists: await listCollection(db, 'specialists') };
+  const agenda = (await db.query("SELECT data FROM settings WHERE key='agenda' FOR SHARE")).rows[0]?.data;
+  return { agenda, service, specialists: await listCollection(db, 'specialists') };
 }
 
 function assertSpecialist(specialists, who) {
@@ -111,14 +114,25 @@ async function lockRow(db, appointmentId) {
   return row;
 }
 
+async function appointmentChanged(db, appointmentId, event, { notify, current } = {}) {
+  const appointment = await getAppointment(db, appointmentId);
+  const previous = current ? appointmentView(current) : null;
+  await queueAppointmentNotices(db, appointment, event, { notify, previous });
+  const resources = ['appointments', 'notices', 'alerts'];
+  if (appointment.source === 'sitio-paula') resources.push('integrations');
+  await publish(db, resources, { appointmentId });
+  return appointment;
+}
+
 /**
  * Crea una cita. specialistId: id, 'sede' (o vacío) o 'any' (cualquiera disponible).
  * publicRules: reserva desde un sitio (solo servicios en línea, ventana y anticipación públicas).
  * integrationRef: clave de idempotencia del sitio de la Dra. Paula; repetirla devuelve la misma cita.
  */
-export async function createAppointment(db, input, { source, actor = null, status = 'pendiente', publicRules = false, integrationRef = null } = {}) {
+export async function createAppointment(db, input, { source, actor = null, status = 'pendiente', publicRules = false, integrationRef = null, notify = true } = {}) {
   const data = parse(appointmentInput, input);
   if (integrationRef) {
+    await db.query("SELECT pg_advisory_xact_lock(hashtext('integration:paula:' || $1))", [integrationRef]);
     const previous = await findByIntegrationRef(db, integrationRef);
     if (previous) return previous;
   }
@@ -132,10 +146,6 @@ export async function createAppointment(db, input, { source, actor = null, statu
   }
   const candidates = asked === 'any' ? providers : [asked];
   await lockAgenda(db, candidates.map((who) => ({ who, date: data.date })));
-  if (integrationRef) {
-    const previous = await findByIntegrationRef(db, integrationRef);
-    if (previous) return previous;
-  }
   const appointments = await dayAppointments(db, data.date);
   const slot = slotsAny({ agenda, appointments, serviceId: service.id, providers: candidates, date: data.date, publicView: publicRules }).find((s) => s.time === data.start);
   if (!slot?.free) fail(409, SLOT_TAKEN, 'SLOT_TAKEN');
@@ -148,18 +158,19 @@ export async function createAppointment(db, input, { source, actor = null, statu
   const contact = data.patient;
   await db.query(
     `INSERT INTO appointments(id, code, patient_id, service_id, specialist_id, date, start, minutes, status, channel, source, first_time, reason, notes,
-       contact_first_name, contact_last_name, contact_phone, contact_email, needs_review, history, integration_ref, created_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
+       contact_first_name, contact_last_name, contact_phone, contact_email, needs_review, history, integration_ref, created_by, consent_at, consent_origin)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,
+       CASE WHEN $23::text IS NULL THEN NULL ELSE now() END,$23)`,
     [appointmentId, code, patient.id, service.id, who === SEDE ? null : who, data.date, data.start, serviceConfig(agenda, service.id).minutes, status, data.channel, source,
       contact.firstTime, data.reason, data.notes, contact.firstName, contact.lastName, contact.phone,
-      contact.email || (needsReview ? '' : patient.email), needsReview, JSON.stringify([{ at: stamp(), text }]), integrationRef, actor?.id || null],
+      contact.email, needsReview, JSON.stringify([{ at: stamp(), text }]), integrationRef, actor?.id || null, consentOrigin],
   );
   await audit(db, actor, 'appointments.create', appointmentId);
-  return getAppointment(db, appointmentId);
+  return appointmentChanged(db, appointmentId, 'creada', { notify: publicRules || notify });
 }
 
 /** Edita datos de la cita. Si cambia servicio, especialista, fecha u hora, vuelve a revisar el horario. */
-export async function updateAppointment(db, appointmentId, patch, { actor = null } = {}) {
+export async function updateAppointment(db, appointmentId, patch, { actor = null, notify = false } = {}) {
   const current = await lockRow(db, appointmentId);
   if (current.status === 'cancelada') fail(409, CANCELLED, 'APPOINTMENT_CANCELLED');
   const p = parse(appointmentPatch, patch);
@@ -193,11 +204,12 @@ export async function updateAppointment(db, appointmentId, patch, { actor = null
       contact.phone, contact.email, contact.firstTime, p.reason ?? current.reason, p.channel ?? current.channel, p.notes ?? current.notes, p.patient ? false : current.needs_review, JSON.stringify(history)],
   );
   await audit(db, actor, 'appointments.update', appointmentId);
-  return getAppointment(db, appointmentId);
+  const event = p.status === 'confirmada' && current.status !== p.status ? 'confirmada' : 'editada';
+  return appointmentChanged(db, appointmentId, event, { notify, current });
 }
 
 /** Confirmar, marcar atendida o no asistió, volver a pendiente o cancelar. Una cita cancelada no cambia más. */
-export async function setAppointmentStatus(db, appointmentId, status, { actor = null, reason = '', comment = '' } = {}) {
+export async function setAppointmentStatus(db, appointmentId, status, { actor = null, reason = '', comment = '', notify = false } = {}) {
   const value = parse(z.enum(['pendiente', 'confirmada', 'atendida', 'no-asistio', 'cancelada']), status);
   const current = await lockRow(db, appointmentId);
   if (current.status === 'cancelada') fail(409, CANCELLED, 'APPOINTMENT_CANCELLED');
@@ -205,11 +217,12 @@ export async function setAppointmentStatus(db, appointmentId, status, { actor = 
   await db.query('UPDATE appointments SET status=$2, cancel_reason=$3, history=$4, updated_at=now() WHERE id=$1',
     [appointmentId, value, value === 'cancelada' ? reason : current.cancel_reason, JSON.stringify([...current.history, { at: stamp(), text }])]);
   await audit(db, actor, `appointments.${value}`, appointmentId);
-  return getAppointment(db, appointmentId);
+  const event = ['confirmada', 'cancelada'].includes(value) && value !== current.status ? value : 'editada';
+  return appointmentChanged(db, appointmentId, event, { notify, current });
 }
 
 /** Mueve la cita a otro día u hora (y opcionalmente a otro especialista). */
-export async function rescheduleAppointment(db, appointmentId, { date, start, specialistId, reason = '' }, { actor = null } = {}) {
+export async function rescheduleAppointment(db, appointmentId, { date, start, specialistId, reason = '' }, { actor = null, notify = true } = {}) {
   const target = parse(z.object({ date: isoDate, start: hhmm }), { date, start });
   const current = await lockRow(db, appointmentId);
   if (['cancelada', 'atendida', 'no-asistio'].includes(current.status)) fail(409, 'Esta cita ya no se puede reprogramar.', 'NOT_RESCHEDULABLE');
@@ -225,5 +238,5 @@ export async function rescheduleAppointment(db, appointmentId, { date, start, sp
   await db.query("UPDATE appointments SET date=$2, start=$3, specialist_id=$4, status='reprogramada', history=$5, updated_at=now() WHERE id=$1",
     [appointmentId, target.date, target.start, who === SEDE ? null : who, JSON.stringify([...current.history, { at: stamp(), text }])]);
   await audit(db, actor, 'appointments.reschedule', appointmentId);
-  return getAppointment(db, appointmentId);
+  return appointmentChanged(db, appointmentId, 'reprogramada', { notify, current });
 }

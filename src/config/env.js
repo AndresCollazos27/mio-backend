@@ -19,8 +19,12 @@ const envSchema = z.object({
   TRUST_PROXY: flag(false), COOKIE_SECURE: flag(false), SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(72).default(12),
   UPLOAD_DIR: z.string().default('uploads'), UPLOAD_MAX_MB: z.coerce.number().min(1).max(20).default(5),
   SMTP_HOST: z.string().optional(), SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025), SMTP_SECURE: flag(false),
-  SMTP_USER: z.string().optional(), SMTP_PASS: z.string().optional(), MAIL_FROM: z.string().default('MIO <no-reply@mio.test>'),
+  SMTP_USER: z.string().optional(), SMTP_PASS: z.string().optional(), MAIL_FROM: z.string().default('MÍO <no-reply@mio.test>'),
   MAIL_WORKER_ENABLED: flag(true), LOG_LEVEL: z.enum(['silent','error','warn','info','debug']).default('info'),
+  EVENTS_ENABLED: flag(true),
+  WHATSAPP_TOKEN: z.string().optional(), WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^\d+$/).optional(),
+  WHATSAPP_API_VERSION: z.string().regex(/^v\d+\.\d+$/).default('v23.0'), WHATSAPP_LANG: z.string().default('es'),
+  PAULA_SITE_KEY: z.string().min(32).max(256).regex(/^[\x21-\x7e]+$/).optional(),
 });
 
 export function loadConfig(source = process.env) {

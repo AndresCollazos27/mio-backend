@@ -12,6 +12,13 @@ export const hashPassword = (password) => argon2.hash(password, { type: argon2.a
 let dummyHash;
 const invalidLogin = () => fail(401, 'El correo o la contraseña no coinciden.', 'INVALID_LOGIN');
 
+export async function findSessionUser(db, sessionHash) {
+  const result = await db.query(`SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
+    WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active
+    AND s.last_seen_at>now()-make_interval(mins=>(SELECT (data->>'idleMinutes')::int FROM settings WHERE key='security'))`, [sessionHash]);
+  return result.rows[0];
+}
+
 export async function installAuth(app) {
   dummyHash ||= await hashPassword(token());
   const secure = app.config.COOKIE_SECURE;
@@ -24,14 +31,12 @@ export async function installAuth(app) {
     const value = req.cookies[app.sessionCookie];
     if (!value || !/^[a-f0-9]{64}$/.test(value)) return;
     const digest = hash(value);
-    const result = await app.pg.query(`SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
-      WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active
-      AND s.last_seen_at>now()-make_interval(mins=>(SELECT (data->>'idleMinutes')::int FROM settings WHERE key='security'))`, [digest]);
-    if (!result.rows.length) return;
-    req.user = userView(result.rows[0]);
+    const user = await findSessionUser(app.pg, digest);
+    if (!user) return;
+    req.user = userView(user);
     req.sessionHash = digest;
     // Las lecturas automáticas no cuentan como actividad del equipo.
-    if (req.url.split('?')[0] !== '/api/bootstrap' && !req.url.includes('check=1')) {
+    if (!['/api/bootstrap', '/api/admin/events'].includes(req.routeOptions.url) && req.query?.check !== '1') {
       await app.pg.query("UPDATE sessions SET last_seen_at=now() WHERE token_hash=$1 AND last_seen_at < now()-interval '30 seconds'", [digest]);
     }
   });

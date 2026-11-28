@@ -5,12 +5,18 @@ import { collections, writeCatalog } from '../src/modules/catalog.js';
 import { saveSetting, parse } from '../src/lib/core.js';
 import { catalogSchemas, seedUserSchema, settingSchemas } from '../src/lib/schemas.js';
 
-/** Carga data/initial.json en una base vacía. Si ya hay contenido, no toca nada. */
+/** Carga data/initial.json en una base vacía o añade los ajustes de reservas que falten. */
 export async function seed(pool) {
   const seedData = JSON.parse(await fs.readFile(new URL('../data/initial.json', import.meta.url), 'utf8'));
   return transaction(pool, async (db) => {
     await db.query('SELECT pg_advisory_xact_lock(731107)');
-    if ((await db.query("SELECT 1 FROM settings WHERE key='content'")).rowCount) { console.log('El contenido ya está sembrado; se conservan tus cambios.'); return; }
+    if ((await db.query("SELECT 1 FROM settings WHERE key='content'")).rowCount) {
+      for (const key of ['agenda', 'notifications', 'integrations']) {
+        await db.query('INSERT INTO settings(key,data) VALUES ($1,$2) ON CONFLICT DO NOTHING', [key, JSON.stringify(parse(settingSchemas[key], seedData[key]))]);
+      }
+      console.log('El contenido ya está sembrado; se conservan tus cambios.');
+      return;
+    }
     for (const key of Object.keys(collections)) {
       for (let i = 0; i < seedData[key].length; i++) {
         const item = parse(catalogSchemas[key], seedData[key][i]);

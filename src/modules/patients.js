@@ -3,6 +3,7 @@ import { transaction } from '../db/pool.js';
 import { audit, emailSchema, fail, id, parse, z } from '../lib/core.js';
 import { likeEscape, namesLookAlike, stripAccents } from '../lib/text.js';
 import { APPOINTMENT_SELECT, appointmentView } from './appointment-view.js';
+import { publish } from './events.js';
 
 export const DOC_TYPES = ['CC', 'TI', 'CE', 'PA'];
 export const normalizeDoc = (doc) => String(doc ?? '').replace(/[.\s-]/g, '').toUpperCase();
@@ -92,15 +93,16 @@ export async function patientRoutes(app) {
   app.put('/api/patients/:id', { preHandler: write }, async (req) => {
     const body = parse(patientInput, req.body);
     return transaction(app.pg, async (db) => {
+      // Las operaciones de citas toman primero la cita y después el paciente.
+      const reviewed = await db.query('UPDATE appointments SET needs_review=false WHERE patient_id=$1 AND needs_review', [req.params.id]);
       const current = (await db.query('SELECT * FROM patients WHERE id=$1 FOR UPDATE', [req.params.id])).rows[0];
       if (!current) fail(404, 'No encontramos al paciente.', 'NOT_FOUND');
       if (body.docType !== current.doc_type || body.doc !== current.doc) {
         await db.query('UPDATE patients SET doc_type=$2, doc=$3 WHERE id=$1', [current.id, body.docType, body.doc]);
       }
       const saved = await updateContact(db, current, body);
-      // Lo que escribe el equipo resuelve la marca «Revisar datos» de sus citas.
-      await db.query('UPDATE appointments SET needs_review=false WHERE patient_id=$1 AND needs_review', [current.id]);
       await audit(db, req.user, 'patients.update', current.id);
+      if (reviewed.rowCount || body.docType !== current.doc_type || body.doc !== current.doc) await publish(db, ['appointments']);
       return patientView({ ...saved, doc_type: body.docType, doc: body.doc });
     });
   });

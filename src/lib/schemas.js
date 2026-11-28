@@ -37,7 +37,8 @@ export const catalogSchemas = {
 /** Tipos de aviso al paciente; coinciden con las plantillas del panel. */
 export const NOTICE_KINDS = ['reserva','confirmada','recordatorio','reprogramada','cancelada'];
 export const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Usa la hora en formato HH:MM.');
-export const isoDate = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Usa la fecha en formato AAAA-MM-DD.');
+export const isoDate = z.iso.date('Usa una fecha válida en formato AAAA-MM-DD.')
+  .refine((date) => !date.startsWith('0000-'), 'Usa un año válido.');
 const range = z.object({ from: hhmm, to: hhmm }).strict().refine((r) => r.from < r.to, 'El bloque debe terminar después de empezar.');
 const waTemplate = z.string().max(512).regex(/^[a-z0-9_]*$/, 'Usa el nombre de la plantilla de Meta (minúsculas, números y guion bajo).');
 

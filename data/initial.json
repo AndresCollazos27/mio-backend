@@ -1962,7 +1962,7 @@
     "templates": {
       "reserva": "Hola {paciente}, recibimos tu reserva en MÍO: {servicio} con {especialista}, el {fecha} a las {hora}. Código {codigo}. Te confirmaremos pronto.",
       "confirmada": "Hola {paciente}, tu cita de {servicio} del {fecha} a las {hora} está confirmada. Te esperamos en {sede}.",
-      "recordatorio": "Hola {paciente}, te recordamos tu cita de {servicio} mañana {fecha} a las {hora} en {sede}. Llega 10 minutos antes con tu documento.",
+      "recordatorio": "Hola {paciente}, te recordamos tu cita de {servicio} el {fecha} a las {hora} en {sede}. Llega 10 minutos antes con tu documento.",
       "reprogramada": "Hola {paciente}, tu cita de {servicio} cambió al {fecha} a las {hora}. Si no te queda bien, escríbenos.",
       "cancelada": "Hola {paciente}, tu cita de {servicio} del {fecha} a las {hora} fue cancelada. Escríbenos si quieres agendar de nuevo."
     },

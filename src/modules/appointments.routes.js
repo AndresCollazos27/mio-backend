@@ -3,7 +3,7 @@ import { transaction } from '../db/pool.js';
 import { fail, parse, z } from '../lib/core.js';
 import { addDays, today } from '../lib/dates.js';
 import { isoDate } from '../lib/schemas.js';
-import { createAppointment, getAppointment, listAppointments, rescheduleAppointment, setAppointmentStatus, updateAppointment } from './appointments.js';
+import { appointmentInput, createAppointment, getAppointment, listAppointments, rescheduleAppointment, setAppointmentStatus, updateAppointment } from './appointments.js';
 
 const staffOptions = z.object({
   source: z.enum(['admin', 'telefono', 'whatsapp']).default('admin'),
@@ -14,9 +14,24 @@ const statusBody = z.object({ status: z.string(), notify: z.boolean().default(fa
 const rescheduleBody = z.object({ date: z.string(), start: z.string(), specialistId: z.string().max(100).nullable().optional(), reason: z.string().max(300).default(''), notify: z.boolean().default(true) });
 const rangeQuery = z.object({ from: isoDate.optional(), to: isoDate.optional() });
 
+export const publicBookingInput = appointmentInput.omit({ notes: true }).extend({
+  specialistId: z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),
+  patient: appointmentInput.shape.patient.omit({ notes: true }).extend({
+    phone: z.string().trim().regex(/^\d{10}$/, 'Escribe un celular de 10 dígitos.'),
+  }),
+  consent: z.literal(true, 'Autoriza el tratamiento de datos para agendar.'),
+});
+
 export async function appointmentRoutes(app) {
   const read = app.requireRoles('admin', 'recepcion', 'consulta');
   const write = app.requireRoles('admin', 'recepcion');
+
+  app.post('/api/public/appointments', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const booking = parse(publicBookingInput, req.body);
+    const saved = await transaction(app.pg, (db) => createAppointment(db, booking, { source: 'web', publicRules: true }));
+    const { id, code, date, start, minutes, serviceId, specialistId, status, channel, source } = saved;
+    return reply.code(201).send({ id, code, date, start, minutes, serviceId, specialistId, status, channel, source });
+  });
 
   app.post('/api/appointments', { preHandler: write }, async (req, reply) => {
     const options = parse(staffOptions, req.body ?? {});

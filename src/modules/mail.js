@@ -4,13 +4,17 @@ import { transaction } from '../db/pool.js';
 const REDACTED_BODY = '[Contenido sensible eliminado.]';
 export const enqueueMail = (db, to, subject, body, { sensitive = false } = {}) => db.query('INSERT INTO message_outbox(recipient,subject,body,sensitive) VALUES ($1,$2,$3,$4)', [to, subject, body, sensitive]);
 
-export function createMailWorker(app) {
-  const config = app.config;
-  const transport = config.SMTP_HOST ? nodemailer.createTransport({
+export function createSmtpTransport(config) {
+  return config.SMTP_HOST ? nodemailer.createTransport({
     host: config.SMTP_HOST, port: config.SMTP_PORT, secure: config.SMTP_SECURE,
     auth: config.SMTP_USER ? { user: config.SMTP_USER, pass: config.SMTP_PASS } : undefined,
     connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 10000,
   }) : null;
+}
+
+export function createMailWorker(app) {
+  const config = app.config;
+  const transport = createSmtpTransport(config);
   let timer;
   let running;
   let stopping = false;
